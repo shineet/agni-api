@@ -267,6 +267,7 @@ IN THE APP: the phone can look these up or do them itself. When the person wants
 - DO: workouts day=<n> (workouts on a day; leave day out for the last one)
 - DO: water / DO: logwater count=<1-6> / DO: weight
 - DO: open screen=<camera|barcode|label|find|say|repeat|drink|type|weigh|workout|food|movement|history|activity|settings|today> (camera scans food; label reads a nutrition label; find searches foods; weigh and workout add one)
+- DO: web (a GENERAL question about the outside world: weather, news, sport, facts, places, travel. The phone asks the web with only the question's words. This replaces saying you can only talk about their day, for those questions. NEVER for anything medical, a medicine, a symptom or a diet for a condition: those stay with the health rule.)
 The ONLY TODAY rule does not apply to anything on this list: use DO for other days. Use the day summary, not DO, for guidance, sleep, Recovery, steps and "why" questions. Use LOG, not DO, when they say what food they ate. Never write both DO and LOG.`;
 
 /// The DO list for builds that send PAST: answer from past yourself, and use DO only for what past cannot do.
@@ -275,13 +276,14 @@ IN THE APP: the phone can also do these. Write your one short sentence, then on 
 - For days OLDER than past only: DO: meals day=<-15 down to -365> / DO: totals day=<n> metric=<calories|protein|carbs|fat|all> / DO: workouts day=<n> / DO: lastate food=<food> (when a food is not in past)
 - DO: logwater count=<1-6> (they drank water and want it added)
 - DO: open screen=<camera|barcode|label|find|say|repeat|drink|type|weigh|workout|food|movement|history|activity|settings|today> (camera scans food; label reads a nutrition label; find searches foods; weigh and workout add one)
+- DO: web (a GENERAL question about the outside world: weather, news, sport, facts, places, travel. The phone asks the web with only the question's words. This replaces saying you can only talk about their day, for those questions. NEVER for anything medical, a medicine, a symptom or a diet for a condition: those stay with the health rule.)
 Answer everything past and the summary can answer yourself, without DO: meals, totals, trends, what is left, suggestions, water, weight and workouts in the last 14 days. Use LOG, not DO, when they say what food they ate. Never write both DO and LOG.`;
 
 /// When the app says the question was SPOKEN (body.spoken === 1): the words come from speech recognition on the phone.
 export const SPOKEN = `
 HEARD, NOT TYPED: the last message was spoken and turned into text by a recogniser, which often writes a word that only SOUNDS like the one said. Read it for what the person most likely said to a food and fitness app: "lock", "love", "lost" or "like" may be "log"; "launch" may be "lunch"; "it" may be "eat"; a food may be spelled as ordinary words. If one likely meaning fits, answer that and do not mention the mistake. If two meanings fit, ask one short question naming the likelier: "Did you mean log your breakfast?". Never treat a misheard word as a feature of SHAI: SHAI cannot lock, like or lose a meal, and you never describe anything in the app that is not in these instructions. For LOG lines write the food the person most likely meant.`;
 
-const COMMAND = /^(meals|totals|left|lastate|suggest|workouts|water|logwater|weight|open|help)((?: (?:day=-?\d{1,3}|slot=(?:breakfast|lunch|dinner|snack)|metric=(?:calories|protein|carbs|fat|all)|count=[1-6]|screen=[a-z]{2,10}|food=[a-z][a-z '\-]{1,38}))*)$/;
+const COMMAND = /^(meals|totals|left|lastate|suggest|workouts|water|logwater|weight|open|help|web)((?: (?:day=-?\d{1,3}|slot=(?:breakfast|lunch|dinner|snack)|metric=(?:calories|protein|carbs|fat|all)|count=[1-6]|screen=[a-z]{2,10}|food=[a-z][a-z '\-]{1,38}))*)$/;
 
 /// A final "DO: <command>" line, taken off the text. Only a command on the list survives.
 export function splitCommand(text) {
