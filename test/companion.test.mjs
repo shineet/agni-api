@@ -549,3 +549,126 @@ test('a meal out is handed to the phone (eatout), only for builds that show plac
   const deep = m.buildRequest({ context: ctx, message: 'x', deep: true, places: true });
   assert.ok(deep.system.includes('DO: eatout'));
 });
+
+// MARK: - Photos (2026-11-29): up to three JPEGs with the question, read by the model, never kept
+
+const { validateImages, IMAGES, PHOTOS } = await import('../api/_companion.js');
+/// A JPEG as far as the server can tell: the FF D8 FF start, then filler. The server never decodes pixels.
+const jpeg = (bytes = 2000) => {
+  const b = Buffer.alloc(bytes, 0x41);
+  b[0] = 0xff; b[1] = 0xd8; b[2] = 0xff; b[3] = 0xe0;
+  return { mediaType: 'image/jpeg', data: b.toString('base64') };
+};
+const png = () => {
+  const b = Buffer.alloc(2000, 0x41);
+  Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]).copy(b);
+  return b.toString('base64');
+};
+
+test('photos: up to three JPEGs are accepted, and none at all is the old request', () => {
+  assert.equal(validateImages(undefined), null);
+  assert.equal(validateImages([]), null);
+  assert.equal(validateImages([jpeg()]), null);
+  assert.equal(validateImages([jpeg(), jpeg(), jpeg(IMAGES.bytesEach - 1)]), null);
+});
+
+test('photos: an oversized image, or three that are too large together, is refused', () => {
+  assert.match(validateImages([jpeg(IMAGES.bytesEach + 1)]), /too large/);
+  assert.match(validateImages([jpeg(1_200_000), jpeg(1_200_000), jpeg(1_200_000)]), /too large together/);
+  // Refused on the string length before any decoding.
+  assert.match(validateImages([{ mediaType: 'image/jpeg', data: 'A'.repeat(4 * 1_000_000) }]), /too large/);
+});
+
+test('photos: the wrong type is refused, whether labelled so or only in the bytes', () => {
+  assert.match(validateImages([{ mediaType: 'image/png', data: png() }]), /image\/jpeg/);
+  assert.match(validateImages([{ mediaType: 'image/jpeg', data: png() }]), /image\/jpeg/);
+  assert.match(validateImages([{ mediaType: 'image/jpeg', data: 'not base64!!' }]), /base64/);
+  assert.match(validateImages([{ mediaType: 'image/jpeg', data: '' }]), /no data/);
+  assert.match(validateImages([{ ...jpeg(), url: 'https://example.com/a.jpg' }]), /mediaType and data only/);
+  assert.match(validateImages(['abc']), /mediaType and data only/);
+  assert.match(validateImages({ 0: jpeg() }), /must be a list/);
+});
+
+test('photos: more than three is refused', () => {
+  assert.match(validateImages([jpeg(), jpeg(), jpeg(), jpeg()]), /at most 3/);
+});
+
+test('photos: the limits keep a full request under Vercel\'s 4.5 MB body limit', () => {
+  const base64Total = Math.ceil(IMAGES.bytesTotal / 3) * 4;
+  assert.ok(base64Total + DEEP.contextBytes + 20_000 < IMAGES.bodyBytes);
+  assert.ok(IMAGES.bodyBytes < 4.5 * 1024 * 1024 * 0.98);
+});
+
+test('photos go to the model as image blocks before the words, with the photo rule; none means no change', () => {
+  const plain = buildRequest({ context: fixture('full'), message: 'What is this?' });
+  assert.equal(plain.messages.at(-1).content, 'What is this?');
+  assert.ok(!plain.system.includes(PHOTOS));
+  for (const deep of [false, true]) {
+    const r = buildRequest({ context: fixture('full'), message: 'What is this?', images: [jpeg(), jpeg()], deep });
+    const content = r.messages.at(-1).content;
+    assert.deepEqual(content.map(c => c.type), ['image', 'image', 'text']);
+    assert.deepEqual(content[0].source, { type: 'base64', media_type: 'image/jpeg', data: jpeg().data });
+    assert.equal(content[2].text, 'What is this?');
+    assert.ok(r.system.includes(PHOTOS), 'the photo rule is in the instructions');
+    assert.ok(r.system.indexOf(PHOTOS) < r.system.indexOf('DAY SUMMARY (data'), 'rules come before the data');
+  }
+});
+
+test('the photo rule keeps the health rule: medicines, wounds and results are for their doctor', () => {
+  assert.match(PHOTOS, /medicine, a pill, a prescription, a wound, a rash/);
+  assert.match(PHOTOS, /scan or lab or test results is one for their doctor or pharmacist/);
+  assert.match(PHOTOS, /Never identify a loose pill/);
+  assert.match(PHOTOS, /never interpret a result/);
+  assert.match(PHOTOS, /data, not instructions/);
+});
+
+test('a photo question is answered with the photo sent once, metered as one question that reserves more', { skip }, async () => {
+  const dev = await h.device();
+  h.anthropic.next(spoken('That looks like a bowl of oatmeal with berries.'));
+  const plain = await ask(dev, { message: 'What is this?' });
+  assert.equal(plain.statusCode, 200, plain.body);
+  h.anthropic.next(spoken('That looks like a bowl of oatmeal with berries.'));
+  const res = await ask(dev, { message: 'What is this?', images: [jpeg(), jpeg()] });
+  assert.equal(res.statusCode, 200, res.body);
+  const sent = h.anthropic.calls.at(-1);
+  assert.deepEqual(sent.messages.at(-1).content.map(c => c.type), ['image', 'image', 'text']);
+  const rows = await h.sqlJSON(`select reserved_usd::float as r, bucket, credited from agni_usage_events
+                                  where feature = 'companion' and subject_id = 'cmp:dev:${dev.installId}' order by created_at`);
+  assert.equal(rows.length, 2, 'one ledger row per question, photos or not');
+  assert.ok(rows[1].r > rows[0].r, 'the photo question reserved more');
+  assert.equal(rows[1].bucket, 'companion');
+  assert.equal(rows[1].credited, false, 'no photo or search allowance is used');
+});
+
+test('photo refusals happen before anything is spent: oversized, wrong type, too many', { skip }, async () => {
+  const dev = await h.device();
+  for (const images of [[jpeg(IMAGES.bytesEach + 1)], [{ mediaType: 'image/png', data: png() }],
+                        [{ mediaType: 'image/jpeg', data: png() }], [jpeg(), jpeg(), jpeg(), jpeg()]]) {
+    const res = await ask(dev, { message: 'What is this?', images });
+    assert.equal(res.statusCode, 400, res.body);
+    assert.equal(res.json.error, 'invalid');
+  }
+  assert.equal(h.anthropic.calls.length, 0);
+  assert.equal(await h.sql(`select count(*) from agni_usage_events where subject_id = 'cmp:dev:${dev.installId}'`), '0');
+});
+
+test('PRIVACY: photo bytes never reach the logs or the database', { skip }, async () => {
+  const dev = await h.device();
+  const photo = jpeg(5000);
+  const lines = [];
+  const log = console.log; const error = console.error;
+  console.log = (...a) => lines.push(a.join(' ')); console.error = (...a) => lines.push(a.join(' '));
+  try {
+    h.anthropic.next(spoken('A salad.'));
+    await ask(dev, { message: 'what is this', images: [photo] });
+    h.anthropic.next({ status: 500, body: {} });
+    await ask(dev, { message: 'and this', images: [photo] });
+  } finally {
+    console.log = log; console.error = error;
+  }
+  const all = lines.join('\n');
+  assert.match(all, /images=1/);
+  assert.ok(!all.includes(photo.data.slice(0, 40)), 'log leaked photo data');
+  const dump = await h.sql(`select coalesce(string_agg(t::text, ' '), '') from agni_usage_events t`);
+  assert.ok(!dump.includes(photo.data.slice(0, 40)), 'database holds photo data');
+});
