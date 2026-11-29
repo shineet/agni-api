@@ -149,6 +149,9 @@ footer a{color:var(--ink3)}
   <li><strong>Mood from Apple Health.</strong> If you turn on &ldquo;Import mood from Apple Health&rdquo;, SHAI asks Health for permission to read your State of Mind entries, reads them on your iPhone and shows them with a label. It never writes to State of Mind, and nothing it reads is uploaded, except as a day&rsquo;s mood in the Aura summary if you share your Health data with her.</li>
 </ul>
 
+<h2>Places nearby, and your location</h2>
+<p>If you ask Aura for somewhere to eat nearby (from SHAI 1.4), SHAI asks iOS for your location while you use the app, the first time only. Your location is used for that one search: your position and the search words (for example &ldquo;grilled restaurant&rdquo;) are sent to Aura&rsquo;s search service, run by me on Vercel, which looks up places through Google Places and sends back the list. If that service cannot answer, the same search goes to Apple Maps. Your location is not stored by SHAI or by Aura&rsquo;s search service, is not linked to you, and is never used for tracking or advertising. Nothing about your meals, your health or your food log is sent with it. If you do not allow location, you can type an area or tell Aura your city instead, and you can change your choice at any time in iOS Settings &gt; SHAI &gt; Location. If you pick a place, SHAI keeps its name, its cuisine and the meal time on your iPhone only, so it can offer to log that meal later.</p>
+
 <h2>What leaves your device, and why</h2>
 <div class="tw">
 <table>
