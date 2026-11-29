@@ -630,10 +630,13 @@ test('sync: one subscription on too many installs is refused and flagged', { ski
   const otid = 'OT-shared-' + Date.now();
   const jwsShared = signedTransaction({ originalTransactionId: otid, transactionId: otid,
     purchaseDate: Date.now() - 3600_000, expiresDate: Date.now() + 29 * 86400_000 });
+  // These signed transactions are Sandbox (sbx:), which allows 50 installs a month since 53c6dfc (Mac installs during
+  // testing locked Shine out at 10); paid subscriptions keep 10. The 51st install is the one refused.
   let last;
-  for (let i = 0; i < 11; i += 1) {
+  for (let i = 0; i < 51; i += 1) {
     const dev = await h.device();
     last = await h.attestedPost(quotaHandler, dev, '/api/quota', { installId: dev.installId, transactions: [jwsShared] }, { op: 'sync' });
+    if (i < 50) assert.notEqual(last.statusCode, 409, `install ${i + 1} of 50 should still be allowed`);
   }
   assert.equal(last.statusCode, 409);
   assert.equal(await h.sql(`select flagged from agni_subjects where subject_id = 'sbx:${otid}'`), 'too_many_installs');
