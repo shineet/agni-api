@@ -473,3 +473,62 @@ test('a spoken question tells the model the words may be misheard, a typed one d
   // The day summary stays last: data after the instructions.
   assert.ok(spoken.system.indexOf('DAY SUMMARY') > spoken.system.indexOf('HEARD, NOT TYPED'));
 });
+
+// WHAT SHAI TRACKS, AURA SEES (2026-11-28): mood, snoring, movement and Recovery per day, the weight trend and the
+// phone's insight sentences. Every key optional, so builds that do not send them still validate.
+const richDay = { ...pastDay, mood: 'pleasant, energy medium, stress low, noted work and family',
+  snoring: 'usable 6 h 40 min, 12 min of snore-like sounds, 1.8 per usable hour, mostly between 2 AM and 4 AM, snoring score 9 of 100',
+  steps: 8400, activeKcal: 420, recovery: 'Normal' };
+const richCtx = () => ({ generatedAt: new Date().toISOString(),
+  weight: { trend: '82.5 kilograms, down 1.2 kilograms over 90 days across 14 weigh-ins', goal: '78 kilograms' },
+  past: { days: [richDay], usualFoods: ['Chicken biryani 520 kcal'], latestWeight: '82.5 kilograms',
+    insights: ['Meal times, last 7 days: lunch around 1:10 PM, usually 12:45 PM to 1:30 PM, 5 days.'] } });
+
+test('mood, snoring, movement, Recovery, weight and insights are accepted from a deep build', () => {
+  assert.equal(validateContext(richCtx(), { deep: true }), null);
+  // An old build that sends none of them is unchanged.
+  assert.equal(validateContext({ generatedAt: new Date().toISOString(), past: { days: [pastDay], usualFoods: [] } }, { deep: true }), null);
+});
+
+test('the new keys refuse the wrong types', () => {
+  const day = patch => { const c = richCtx(); c.past.days = [{ ...richDay, ...patch }]; return validateContext(c, { deep: true }); };
+  assert.match(day({ mood: 4 }), /mood must be a short string/);
+  assert.match(day({ snoring: { rate: 2 } }), /snoring must be a short string/);
+  assert.match(day({ steps: '8400' }), /steps must be a number/);
+  assert.match(day({ activeKcal: true }), /activeKcal must be a number/);
+  assert.match(day({ recovery: ['Normal'] }), /recovery must be a short string/);
+  const ins = richCtx(); ins.past.insights = 'one sentence';
+  assert.match(validateContext(ins, { deep: true }), /insights must be a short list/);
+  const w = richCtx(); w.weight = { trend: 1 };
+  assert.match(validateContext(w, { deep: true }), /weight.trend must be a short string/);
+  const extra = richCtx(); extra.weight.bmi = '24';
+  assert.match(validateContext(extra, { deep: true }), /weight.bmi is not allowed/);
+});
+
+test('the new keys are capped in size', () => {
+  const day = patch => { const c = richCtx(); c.past.days = [{ ...richDay, ...patch }]; return validateContext(c, { deep: true }); };
+  assert.equal(day({ mood: 'm'.repeat(240) }), null);
+  assert.match(day({ mood: 'm'.repeat(241) }), /short string/);
+  assert.match(day({ snoring: 's'.repeat(241) }), /short string/);
+  const many = richCtx(); many.past.insights = Array(13).fill('An insight.');
+  assert.match(validateContext(many, { deep: true }), /short list/);
+  const long = richCtx(); long.past.insights = ['i'.repeat(201)];
+  assert.match(validateContext(long, { deep: true }), /short strings/);
+  // A full fortnight with every new field at its longest still fits the deep ceiling; past it is refused.
+  const full = richCtx();
+  full.past.days = Array(14).fill({ ...richDay, meals: Array(6).fill('x'.repeat(230)), mood: 'm'.repeat(160), snoring: 's'.repeat(230) });
+  full.past.usualFoods = Array(30).fill('y'.repeat(78));
+  full.past.insights = Array(8).fill('i'.repeat(200));
+  assert.equal(validateContext(full, { deep: true }), null);
+  assert.ok(Buffer.byteLength(JSON.stringify(full)) > 32000, 'the old ceiling would have refused it');
+  full.past.days = Array(14).fill({ ...richDay, meals: Array(12).fill('x'.repeat(240)), mood: 'm'.repeat(240), snoring: 's'.repeat(240) });
+  assert.equal(validateContext(full, { deep: true }), 'context is too large');
+});
+
+test('the deep instructions describe mood as self-reported and snoring as no diagnosis', () => {
+  assert.match(SYSTEM_DEEP, /how they SAID they felt/);
+  assert.match(SYSTEM_DEEP, /never mention or suggest sleep apnea/);
+  assert.match(SYSTEM_DEEP, /"insights" are sentences/);
+  assert.match(SYSTEM_DEEP, /mood check-ins, snoring and the insight sentences are absent on purpose/);
+  assert.ok(!SYSTEM_DEEP.includes(String.fromCharCode(0x2014)), 'no em dashes');
+});
