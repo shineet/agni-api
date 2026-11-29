@@ -208,7 +208,9 @@ async function sync(req, res, auth, body) {
       p_device_subject: 'dev:' + (cleanId(body.installId) || `key:${String(auth.keyId).slice(0, 40)}`),
       // sub: for Production, sbx: for Sandbox (TestFlight, App Review).
       p_subscription_subject: latest.subject_id,
-      p_max_keys: MAX_KEYS_PER_SUBSCRIPTION
+      // A Sandbox subscription is Shine's own testing (TestFlight, builds installed from his Mac): every install from
+      // the Mac is a new key, and ten in a month locked him out on 2026-11-29. Paid subscriptions keep the limit.
+      p_max_keys: String(latest.subject_id || '').startsWith('sbx:') ? Math.max(MAX_KEYS_PER_SUBSCRIPTION, 50) : MAX_KEYS_PER_SUBSCRIPTION
     });
     link = Array.isArray(rows) ? rows[0] : rows;
   } catch (error) {
