@@ -128,7 +128,10 @@ const SCHEMA = {
   },
   sleep: { lastNightHours: N, targetHours: N },
   recovery: { state: S, confidence: S, belowNormal: SA, computedAt: S },
-  missing: SA,
+  // SL, not SA, since 2026-11-28: the app's food-only line ("Health data (the person keeps it private from Aura):
+  // guidance, movement, sleep and Recovery are not shared", 106 characters, sent since 2026-11-20) was over SA's 80, so
+  // every question from someone who chose food only was refused as invalid. Found by validating the app's own encoder.
+  missing: SL,
   // Weight over the last 90 days in words, and the goal (2026-11-28). Health only. Optional.
   weight: { trend: S, goal: S },
   // insights: the sentences the phone's own cards already show (meal times, dinner and sleep, mood and sleep, the

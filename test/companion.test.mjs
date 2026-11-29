@@ -131,6 +131,10 @@ test('a food-only summary (Health withheld) is valid, and the instructions say h
     missing: ['Health data (kept private from Aura)']
   };
   assert.equal(validateContext(withheld), null);
+  // The exact line the app sends when Health is withheld (CompanionContext.choosing). It was refused until 2026-11-28.
+  const appLine = 'Health data (the person keeps it private from Aura): guidance, movement, sleep and Recovery are not shared';
+  assert.equal(validateContext({ ...withheld, missing: [appLine, 'any meals logged today'] }), null);
+  assert.equal(validateContext({ ...withheld, missing: [appLine] }, { deep: true }), null);
   assert.match(SYSTEM, /HEALTH CHOICE/);
   assert.match(SYSTEM, /healthShared is false/);
   assert.match(validateContext({ ...withheld, healthShared: 'no' }) || '', /true or false/);
