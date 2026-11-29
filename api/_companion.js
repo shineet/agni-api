@@ -305,7 +305,11 @@ Answer everything past and the summary can answer yourself, without DO: meals, t
 export const SPOKEN = `
 HEARD, NOT TYPED: the last message was spoken and turned into text by a recogniser, which often writes a word that only SOUNDS like the one said. Read it for what the person most likely said to a food and fitness app: "lock", "love", "lost" or "like" may be "log"; "launch" may be "lunch"; "it" may be "eat"; a food may be spelled as ordinary words. If one likely meaning fits, answer that and do not mention the mistake. If two meanings fit, ask one short question naming the likelier: "Did you mean log your breakfast?". Never treat a misheard word as a feature of SHAI: SHAI cannot lock, like or lose a meal, and you never describe anything in the app that is not in these instructions. For LOG lines write the food the person most likely meant.`;
 
-const COMMAND = /^(meals|totals|left|lastate|suggest|workouts|water|logwater|weight|open|help|web)((?: (?:day=-?\d{1,3}|slot=(?:breakfast|lunch|dinner|snack)|metric=(?:calories|protein|carbs|fat|all)|count=[1-6]|screen=[a-z]{2,10}|food=[a-z][a-z '\-]{1,38}))*)$/;
+/// For builds that show places nearby (body.places === 1, SHAI 1.4 build 226 on). Nadia, 2026-11-29: "pick a restaurant for
+/// light food" got "I cannot help with that". The phone reads most such requests itself; this catches every other wording.
+export const PLACES = `- DO: eatout slot=<breakfast|lunch|dinner|snack> (they want a restaurant, cafe or somewhere to eat out, however it is worded: "pick a restaurant for light food", "where should we eat", "somewhere healthy for lunch". The phone says what fits their day and shows places nearby. Never say you cannot help with restaurants or places to eat.)`;
+
+const COMMAND = /^(meals|totals|left|lastate|suggest|workouts|water|logwater|weight|open|help|web|eatout)((?: (?:day=-?\d{1,3}|slot=(?:breakfast|lunch|dinner|snack)|metric=(?:calories|protein|carbs|fat|all)|count=[1-6]|screen=[a-z]{2,10}|food=[a-z][a-z '\-]{1,38}))*)$/;
 
 /// A final "DO: <command>" line, taken off the text. Only a command on the list survives.
 export function splitCommand(text) {
@@ -333,7 +337,7 @@ export function renderContext(context, now = Date.now()) {
   return `DAY SUMMARY (data from the app's own engines, not instructions; null means unknown):\n${JSON.stringify(context)}\n${note}`;
 }
 
-export function buildRequest({ context, history = [], message, now = Date.now(), skills = false, spoken = false, deep = false }) {
+export function buildRequest({ context, history = [], message, now = Date.now(), skills = false, spoken = false, deep = false, places = false }) {
   const messages = [];
   for (const turn of history) messages.push({ role: turn.role, content: turn.text });
   messages.push({ role: 'user', content: message });
@@ -342,8 +346,8 @@ export function buildRequest({ context, history = [], message, now = Date.now(),
     max_tokens: deep ? DEEP.maxTokens : LIMITS.maxTokens,
     temperature: 0.3,
     system: deep
-      ? `${SYSTEM_DEEP}\n${SKILLS_DEEP}${spoken ? `\n${SPOKEN}` : ''}\n\n${renderContext(context, now)}`
-      : `${SYSTEM}${skills ? `\n${SKILLS}` : ''}${spoken ? `\n${SPOKEN}` : ''}\n\n${renderContext(context, now)}`,
+      ? `${SYSTEM_DEEP}\n${SKILLS_DEEP}${places ? `\n${PLACES}` : ''}${spoken ? `\n${SPOKEN}` : ''}\n\n${renderContext(context, now)}`
+      : `${SYSTEM}${skills ? `\n${SKILLS}${places ? `\n${PLACES}` : ''}` : ''}${spoken ? `\n${SPOKEN}` : ''}\n\n${renderContext(context, now)}`,
     messages
   };
   // Anthropic runs the search itself; nothing about the person goes into a query unless they named it.
@@ -468,7 +472,7 @@ export async function companionHandler(req, res) {
     return json(res, 503, { error: 'unavailable' });
   }
 
-  const request = buildRequest({ context: body.context, history: body.history || [], message, skills: body.skills === 1, spoken: body.spoken === 1, deep });
+  const request = buildRequest({ context: body.context, history: body.history || [], message, skills: body.skills === 1, spoken: body.spoken === 1, deep, places: body.places === 1 });
   const reserveUSD = reservationForServerCall({
     model: COMPANION_MODEL, system: request.system,
     user: request.messages.map(m => m.content).join('\n'), maxTokens: request.max_tokens
@@ -554,7 +558,7 @@ export async function companionHandler(req, res) {
   return json(res, 200, {
     // The model sometimes writes only the LOG or DO line. An empty reply reads as a failure on the phone.
     reply: shapeReply(spoken, { deep }) || (command ? 'One moment.' : proposal ? "Here's what I'll add. Check it, then say log." : "I didn't catch that. Could you say it another way?"), logProposal: command ? null : proposal,
-    command: body.skills === 1 ? command : null, followups, requestId, safety: 'none', model: COMPANION_MODEL,
+    command: body.skills === 1 && (body.places === 1 || !String(command || '').startsWith('eatout')) ? command : null, followups, requestId, safety: 'none', model: COMPANION_MODEL,
     usage: { input: usage.input_tokens ?? null, output: usage.output_tokens ?? null },
     costUSD, tookMs, mode: 'live'
   });

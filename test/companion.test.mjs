@@ -536,3 +536,16 @@ test('the deep instructions describe mood as self-reported and snoring as no dia
   assert.match(SYSTEM_DEEP, /mood check-ins, snoring and the insight sentences are absent on purpose/);
   assert.ok(!SYSTEM_DEEP.includes(String.fromCharCode(0x2014)), 'no em dashes');
 });
+
+test('a meal out is handed to the phone (eatout), only for builds that show places', async () => {
+  const m = await import('../api/_companion.js');
+  assert.equal(m.splitCommand('I will find somewhere light.\nDO: eatout slot=lunch').command, 'eatout slot=lunch');
+  assert.equal(m.splitCommand('Here are some.\nDO: eatout').command, 'eatout');
+  const ctx = { generatedAt: new Date().toISOString() };
+  const withPlaces = m.buildRequest({ context: ctx, message: 'pick a restaurant for light food', skills: true, places: true });
+  const without = m.buildRequest({ context: ctx, message: 'pick a restaurant for light food', skills: true });
+  assert.ok(withPlaces.system.includes('DO: eatout'));
+  assert.ok(!without.system.includes('DO: eatout'));
+  const deep = m.buildRequest({ context: ctx, message: 'x', deep: true, places: true });
+  assert.ok(deep.system.includes('DO: eatout'));
+});
