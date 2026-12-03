@@ -3,7 +3,7 @@ import { authenticate, recordAuth, MeterClass } from './_auth.js';
 import { supabaseRPC } from './_supabase.js';
 import { resolveCaller, allowanceStatus, MAX_KEYS_PER_SUBSCRIPTION } from './_caller.js';
 import { cleanId, raiseAlert } from './_billing.js';
-import { verifyAppStoreJWS, transactionState, upsertSubscription, handleNotification } from './_storekit.js';
+import { verifyAppStoreJWS, transactionState, upsertSubscription, handleNotification, isGift, recordGift, subjectFor } from './_storekit.js';
 import { deviceCheckConfigured, queryBits, setBits } from './_devicecheck.js';
 import { contribMigration } from './_contrib-migration.js';
 import { deleteData } from './_deletion.js';
@@ -57,6 +57,7 @@ export default async function handler(req, res) {
   // Apple calls this one, not the app: its authority is Apple's signature on
   // the payload, checked before anything is written.
   if (req.method === 'POST' && op === 'notify') return notify(res, body);
+  if (req.method === 'POST' && op === 'gift-name') return giftName(res, body);
   // The operator, not the app: authority is BETA_ADMIN_TOKEN, checked inside.
   if (req.method === 'POST' && op === 'contrib-migrate') return contribMigration(req, res, body);
   if (req.method === 'POST' && op === 'test-dish-cleanup') return dishCleanup(req, res, body);
@@ -175,9 +176,10 @@ async function sync(req, res, auth, body) {
 
   const accepted = [];
   for (const jws of signed) {
-    let state;
+    let state, payload;
     try {
-      state = transactionState(await verifyAppStoreJWS(jws, { kind: 'transaction' }));
+      payload = await verifyAppStoreJWS(jws, { kind: 'transaction' });
+      state = transactionState(payload);
     } catch (error) {
       report('storekit verify', error);
       continue;
@@ -188,6 +190,7 @@ async function sync(req, res, auth, body) {
     }
     try {
       await upsertSubscription(supabaseRPC, state);
+      await recordGift(supabaseRPC, payload);
       accepted.push(state);
     } catch (error) {
       report('storekit upsert', error);
@@ -225,6 +228,32 @@ async function sync(req, res, auth, body) {
 
   const caller = await resolveCaller(auth, { installId: body.installId });
   return json(res, 200, { allowance: await allowanceStatus(caller) });
+}
+
+/// "Tell Shine it's you" (schema-gifts.sql). No account and no install key: the proof is the person's own
+/// Apple-signed transaction, and only one that started with an offer code is accepted. A first name only.
+export function cleanName(raw) {
+  const n = String(raw || '').normalize('NFC').replace(/[^\p{L}\p{M} .'-]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 40);
+  return n.length >= 1 ? n : null;
+}
+async function giftName(res, body) {
+  const name = cleanName(body?.name);
+  if (!name || typeof body?.transaction !== 'string') return json(res, 400, { error: 'name and transaction needed' });
+  let payload;
+  try { payload = await verifyAppStoreJWS(body.transaction, { kind: 'transaction' }); }
+  catch (error) { report('gift name verify', error); return json(res, 400, { error: 'unverifiable' }); }
+  if (!isGift(payload) || !payload.originalTransactionId) return json(res, 400, { error: 'not a gift code' });
+  try {
+    await supabaseRPC('agni_gift_name', {
+      p_subject: subjectFor(payload.environment, payload.originalTransactionId),
+      p_environment: payload.environment || null,
+      p_offer: payload.offerIdentifier ? String(payload.offerIdentifier).slice(0, 80) : null,
+      p_product: payload.productId || null,
+      p_redeemed: payload.purchaseDate ? new Date(Number(payload.purchaseDate)).toISOString() : null,
+      p_name: name
+    });
+  } catch (error) { report('gift name', error); return json(res, 503, { error: 'not saved' }); }
+  return json(res, 200, { ok: true });
 }
 
 async function notify(res, body) {

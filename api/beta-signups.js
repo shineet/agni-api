@@ -216,7 +216,7 @@ function deviceCell(row) {
     d.os ? `<br><span class="stale">iOS ${escape(d.os)}</span>` : ''}`).join('<hr class="sep">')}</td>`;
 }
 
-function page({ rows, others, cap, newest, ascError }) {
+function page({ rows, others, cap, newest, ascError, gifts = [] }) {
   const invited = rows.filter(r => r.invited).length;
   const installed = rows.filter(r => r.state === 'INSTALLED').length;
   const left = Math.max(0, cap - rows.length);
@@ -276,6 +276,12 @@ ${others.length ? `<h2>Testers who did not come through the form</h2>
 <div class="wrap"><table>
   <tr><th>How</th><th>Name</th><th>Email</th><th>TestFlight</th><th class="num">Sessions</th><th>Device</th></tr>${rest}
 </table></div>` : ''}
+
+<h2>Gift codes redeemed</h2>
+${gifts.length ? `<div class="wrap"><table>
+  <tr><th>Redeemed</th><th>Who</th><th>Offer</th><th>Where</th></tr>${gifts.map(g => `
+  <tr><td class="time">${escape(when(g.redeemed_at))}</td><td>${escape(g.first_name || 'someone (did not say)')}</td><td>${escape(g.offer_id || '?')}</td><td>${escape(g.environment === 'Production' ? 'App Store' : (g.environment || ''))}</td></tr>`).join('')}
+</table></div>` : '<p class="note">None recorded yet. Each code redemption Apple reports appears here; SHAI asks the person, once and optionally, for a first name.</p>'}
 
 <p class="note">Sessions are every time somebody opened the app, for the last year, counted by
   App Store Connect. A dash means nobody has told us yet: an invitation not yet accepted has no
@@ -337,6 +343,11 @@ export default async function handler(req, res) {
     ascError = error;
   }
 
+  // Gift codes (schema-gifts.sql). Never able to take the page down either.
+  let gifts = [];
+  try { const g = await supabaseRPC('agni_gift_list', {}); gifts = Array.isArray(g) ? g : []; }
+  catch (error) { report('gift list', error); }
+
   const { rows, others } = merge(signups, testers);
   const newest = Math.max(0, ...[...rows, ...others]
     .map(r => buildNumber(r.build)).filter(Boolean)) || null;
@@ -348,7 +359,7 @@ export default async function handler(req, res) {
 
   if (String(req.headers.accept || '').includes('text/html')) {
     res.status(200).setHeader('content-type', 'text/html; charset=utf-8');
-    return res.send(page({ rows, others, cap, newest, ascError }));
+    return res.send(page({ rows, others, cap, newest, ascError, gifts }));
   }
 
   return json(res, 200, {
@@ -360,6 +371,7 @@ export default async function handler(req, res) {
     installed: rows.filter(r => r.state === 'INSTALLED').length,
     ascReachable: !ascError,
     signups: rows,
-    others
+    others,
+    gifts
   });
 }

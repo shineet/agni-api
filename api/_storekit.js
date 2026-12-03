@@ -167,6 +167,24 @@ export function transactionState(payload, renewal = null, { bundleId = BUNDLE_ID
   };
 }
 
+/// A subscription started with an OFFER CODE (offerType 3): which offer, and when (schema-gifts.sql). Apple never
+/// says who used a code; the person may add a first name from the app (quota.js op=gift-name). Never throws: a
+/// failure here must not stop a renewal or a refund from being applied.
+export function isGift(payload) { return Number(payload?.offerType) === 3; }
+export async function recordGift(rpc, payload) {
+  if (!isGift(payload) || !payload?.originalTransactionId) return false;
+  try {
+    await rpc('agni_gift_seen', {
+      p_subject: subjectFor(payload.environment, payload.originalTransactionId),
+      p_environment: payload.environment || null,
+      p_offer: payload.offerIdentifier ? String(payload.offerIdentifier).slice(0, 80) : null,
+      p_product: payload.productId || null,
+      p_redeemed: date(payload.purchaseDate)
+    });
+    return true;
+  } catch { return false; }
+}
+
 /// `sub:` for a Production subscription, `sbx:` for a Sandbox one.
 export function subjectFor(environment, originalTransactionId) {
   return (environment === 'Production' ? 'sub:' : 'sbx:') + String(originalTransactionId);
@@ -227,6 +245,7 @@ export async function handleNotification(rpc, signedPayload, options = {}) {
   // applied, because Apple's retry would be ignored as a redelivery. The
   // write itself is idempotent, so a retry after a failed record is harmless.
   const row = await upsertSubscription(rpc, state);
+  await recordGift(rpc, transaction);
   await rpc('agni_store_notification_seen', {
     p_uuid: uuid,
     p_type: outer.notificationType || null,
