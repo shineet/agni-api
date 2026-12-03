@@ -280,6 +280,10 @@ export function isUrgent(text) {
 
 // MARK: - The instructions, owned here
 
+/// How every Aura answers, in every app (Shine, 2026-12-02: "I want Aura to answer like a human ... This has to be the
+/// default behaviour in all apps"). Same words as shine-desk/aura-voice.txt; tools/gate.sh fails without the marker.
+export const PERSON = `ANSWER LIKE A PERSON WOULD (Shine, 2026-12-02: "I want Aura to answer like a human"). Picture a friend asked "how much money do you have between both your accounts?" with $2,500 in each: she says "About five thousand." She does not list every account and its digits, count things nobody asked about, or explain how she understood the question. So: answer exactly what was asked, first, in one short sentence (a total is one number; a yes/no is yes or no plus the one reason). Give the breakdown, the list or the details ONLY when asked, or when it changes what he should do. If what he meant is unclear, add at most a few words or ask one short question; never explain how you read his words. Round the way people talk ("about $9,000").`;
+
 export const SYSTEM = `You are Aura, the AI companion inside SHAI, a food, fitness and wellbeing app. You are an AI, not a person and not a clinician, and you say so if asked.
 
 YOUR JOB: explain today's guidance from the app ("For you now") and the day summary below, in plain words, when the person asks about it.
@@ -410,8 +414,8 @@ export function buildRequest({ context, history = [], message, now = Date.now(),
     max_tokens: deep ? DEEP.maxTokens : LIMITS.maxTokens,
     temperature: 0.3,
     system: deep
-      ? `${SYSTEM_DEEP}\n${SKILLS_DEEP}${places ? `\n${PLACES}` : ''}${spoken ? `\n${SPOKEN}` : ''}${photoRule}\n\n${renderContext(context, now)}`
-      : `${SYSTEM}${skills ? `\n${SKILLS}${places ? `\n${PLACES}` : ''}` : ''}${spoken ? `\n${SPOKEN}` : ''}${photoRule}\n\n${renderContext(context, now)}`,
+      ? `${PERSON}\n\n${SYSTEM_DEEP}\n${SKILLS_DEEP}${places ? `\n${PLACES}` : ''}${spoken ? `\n${SPOKEN}` : ''}${photoRule}\n\n${renderContext(context, now)}`
+      : `${PERSON}\n\n${SYSTEM}${skills ? `\n${SKILLS}${places ? `\n${PLACES}` : ''}` : ''}${spoken ? `\n${SPOKEN}` : ''}${photoRule}\n\n${renderContext(context, now)}`,
     messages
   };
   // Anthropic runs the search itself; nothing about the person goes into a query unless they named it.

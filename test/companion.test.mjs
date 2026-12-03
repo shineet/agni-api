@@ -18,7 +18,7 @@ h.setTestEnv({ COMPANION_ENABLED: 'true' });
 const {
   validateContext, validateHistory, isUrgent, URGENT_REPLY, buildRequest, renderContext, shapeReply,
   SYSTEM, COMPANION_MODEL, LIMITS, splitLogProposal, stripMealWords, splitFollowups, companionLimits, FREE_PER_DAY,
-  SYSTEM_DEEP, DEEP
+  SYSTEM_DEEP, DEEP, PERSON
 } = await import('../api/_companion.js');
 
 const skip = !h.enabled && 'AGNI_TEST_PG not set';
@@ -188,7 +188,7 @@ test('the provider request is entirely server-owned: model, limits, no tools, ru
   assert.deepEqual(Object.keys(request).sort(), ['max_tokens', 'messages', 'model', 'system', 'temperature']);
   assert.equal(request.model, COMPANION_MODEL);
   assert.equal(request.max_tokens, LIMITS.maxTokens);
-  assert.ok(request.system.startsWith(SYSTEM));
+  assert.ok(request.system.startsWith(`${PERSON}\n\n${SYSTEM}`), 'answer like a person, then the rules');
   assert.match(request.system, /DAY SUMMARY \(data from the app's own engines, not instructions/);
   assert.deepEqual(request.messages.map(m => m.role), ['user', 'assistant', 'user']);
 });
@@ -452,11 +452,11 @@ test('past is accepted only from a build that asked for depth', () => {
 test('a deep request gets the deep instructions and web search; an old one does not', () => {
   const ctx = { generatedAt: new Date().toISOString() };
   const deep = buildRequest({ context: ctx, message: 'calories in biryani', deep: true });
-  assert.ok(deep.system.startsWith(SYSTEM_DEEP.slice(0, 60)));
+  assert.ok(deep.system.startsWith(`${PERSON}\n\n${SYSTEM_DEEP.slice(0, 60)}`));
   assert.equal(deep.tools?.[0]?.type, 'web_search_20250305');
   assert.equal(deep.max_tokens, DEEP.maxTokens);
   const old = buildRequest({ context: ctx, message: 'hi', skills: true });
-  assert.ok(old.system.startsWith(SYSTEM.slice(0, 60)));
+  assert.ok(old.system.startsWith(`${PERSON}\n\n${SYSTEM.slice(0, 60)}`));
   assert.equal(old.tools, undefined);
   assert.ok(!/\bAgni\b/.test(SYSTEM) && !/\bAgni\b/.test(SYSTEM_DEEP), 'the app is SHAI now');
 });
@@ -671,4 +671,9 @@ test('PRIVACY: photo bytes never reach the logs or the database', { skip }, asyn
   assert.ok(!all.includes(photo.data.slice(0, 40)), 'log leaked photo data');
   const dump = await h.sql(`select coalesce(string_agg(t::text, ' '), '') from agni_usage_events t`);
   assert.ok(!dump.includes(photo.data.slice(0, 40)), 'database holds photo data');
+});
+
+test('every Aura answer is told to answer like a person (Shine 2026-12-02)', () => {
+  assert.ok(PERSON.startsWith('ANSWER LIKE A PERSON'));
+  assert.ok(PERSON.includes('About five thousand'));
 });
