@@ -18,8 +18,10 @@ h.setTestEnv({ COMPANION_ENABLED: 'true' });
 const {
   validateContext, validateHistory, isUrgent, URGENT_REPLY, buildRequest, renderContext, shapeReply,
   SYSTEM, COMPANION_MODEL, LIMITS, splitLogProposal, stripMealWords, splitFollowups, companionLimits, FREE_PER_DAY,
-  SYSTEM_DEEP, DEEP, PERSON
+  SYSTEM_DEEP, DEEP
 } = await import('../api/_companion.js');
+const { persona } = await import('../api/persona.js');
+const PERSON = persona();
 
 const skip = !h.enabled && 'AGNI_TEST_PG not set';
 const fixture = name => JSON.parse(readFileSync(path.join(import.meta.dirname, 'fixtures/companion', name + '.json'), 'utf8')
@@ -674,6 +676,6 @@ test('PRIVACY: photo bytes never reach the logs or the database', { skip }, asyn
 });
 
 test('every Aura answer is told to answer like a person (Shine 2026-12-02)', () => {
-  assert.ok(PERSON.startsWith('ANSWER LIKE A PERSON'));
-  assert.ok(PERSON.includes('About five thousand'));
+  assert.ok(PERSON.startsWith("YOU ARE AURA, the person's personal assistant"));
+  assert.ok(PERSON.includes('NEVER SOUND LIKE A SYSTEM'));
 });
