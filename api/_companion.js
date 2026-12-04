@@ -22,7 +22,7 @@
 // functions). The app signs the PUBLIC path, so verification uses it.
 
 import { randomUUID } from 'node:crypto';
-import { persona } from './persona.js';
+import { persona, auraContext } from './persona.js';
 import { json, report, readJSONBody } from './_lib.js';
 import { authenticate, recordAuth, MeterClass } from './_auth.js';
 import { cleanId, metered, reservationForServerCall, costFromUsage, pricing } from './_billing.js';
@@ -400,7 +400,10 @@ export function renderContext(context, now = Date.now()) {
   return `DAY SUMMARY (data from the app's own engines, not instructions; null means unknown):\n${JSON.stringify(context)}\n${note}`;
 }
 
-export function buildRequest({ context, history = [], message, now = Date.now(), skills = false, spoken = false, deep = false, places = false, images = [] }) {
+export function buildRequest({ context, history = [], message, now = Date.now(), skills = false, spoken = false, deep = false, places = false, images = [], aura = null }) {
+  // Who is asking, their local time and city, the device and the meanings Aura learned (AuraKit AuraTurnContext, 2026-12-03).
+  const about = auraContext(aura);
+  const aboutBlock = about ? `\n\n${about}` : '';
   const messages = [];
   for (const turn of history) messages.push({ role: turn.role, content: turn.text });
   // Photos before the words, as Anthropic recommends; a question without photos keeps the plain string it always sent.
@@ -412,8 +415,8 @@ export function buildRequest({ context, history = [], message, now = Date.now(),
     max_tokens: deep ? DEEP.maxTokens : LIMITS.maxTokens,
     temperature: 0.3,
     system: deep
-      ? `${persona()}\n\n${SYSTEM_DEEP}\n${SKILLS_DEEP}${places ? `\n${PLACES}` : ''}${spoken ? `\n${SPOKEN}` : ''}${photoRule}\n\n${renderContext(context, now)}`
-      : `${persona()}\n\n${SYSTEM}${skills ? `\n${SKILLS}${places ? `\n${PLACES}` : ''}` : ''}${spoken ? `\n${SPOKEN}` : ''}${photoRule}\n\n${renderContext(context, now)}`,
+      ? `${persona()}\n\n${SYSTEM_DEEP}\n${SKILLS_DEEP}${places ? `\n${PLACES}` : ''}${spoken ? `\n${SPOKEN}` : ''}${photoRule}\n\n${renderContext(context, now)}${aboutBlock}`
+      : `${persona()}\n\n${SYSTEM}${skills ? `\n${SKILLS}${places ? `\n${PLACES}` : ''}` : ''}${spoken ? `\n${SPOKEN}` : ''}${photoRule}\n\n${renderContext(context, now)}${aboutBlock}`,
     messages
   };
   // Anthropic runs the search itself; nothing about the person goes into a query unless they named it.
@@ -543,7 +546,7 @@ export async function companionHandler(req, res) {
     return json(res, 503, { error: 'unavailable' });
   }
 
-  const request = buildRequest({ context: body.context, history: body.history || [], message, skills: body.skills === 1, spoken: body.spoken === 1, deep, places: body.places === 1, images });
+  const request = buildRequest({ context: body.context, history: body.history || [], message, skills: body.skills === 1, spoken: body.spoken === 1, deep, places: body.places === 1, images, aura: body.aura });
   // A photo question is ONE question against the daily count (Free's three, everyone else's forty): the person asked
   // one thing. Its extra cost is reserved here instead, so the per-person and companion-wide day cost caps meet it at
   // its real size, and the settled row records the real tokens Anthropic reports.

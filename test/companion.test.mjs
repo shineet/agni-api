@@ -679,3 +679,11 @@ test('every Aura answer is told to answer like a person (Shine 2026-12-02)', () 
   assert.ok(PERSON.startsWith("YOU ARE AURA, the person's personal assistant"));
   assert.ok(PERSON.includes('NEVER SOUND LIKE A SYSTEM'));
 });
+
+test('the app context (AuraTurnContext) goes after the day summary, checked and cut', () => {
+  const r = buildRequest({ context: {}, message: 'hi', aura: { name: 'Sam', localTime: 'Thursday, December 3, 9:58 PM', city: 'Round Rock', voice: true, device: 'iPhone', evil: 'x'.repeat(5000) } });
+  assert.ok(r.system.includes('ABOUT THIS MESSAGE'));
+  assert.ok(r.system.includes('Where they are: Round Rock'));
+  assert.ok(!r.system.includes('xxxxx'));
+  assert.ok(!buildRequest({ context: {}, message: 'hi' }).system.includes('ABOUT THIS MESSAGE'));
+});
