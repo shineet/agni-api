@@ -150,12 +150,13 @@ footer a{color:var(--ink3)}
   <li><strong>Mood from Apple Health.</strong> If you turn on &ldquo;Import mood from Apple Health&rdquo;, SHAI asks Health for permission to read your State of Mind entries, reads them on your iPhone and shows them with a label. It never writes to State of Mind, and nothing it reads is uploaded, except as a day&rsquo;s mood in the Aura summary if you share your Health data with her.</li>
 </ul>
 
-<h2>Blood pressure and Withings</h2>
+<h2>Blood pressure</h2>
 <p>These arrive in SHAI 1.5.</p>
 <ul>
   <li><strong>Connecting Withings is your choice.</strong> In Settings &gt; Health &amp; Body you can connect your Withings account. You sign in on Withings&rsquo; own page, and SHAI never sees your Withings password. Withings then gives SHAI&rsquo;s server a pair of access tokens for your blood pressure, weight and other body measurements (Withings&rsquo; &ldquo;user.metrics&rdquo; permission). SHAI only reads blood pressure and pulse.</li>
   <li><strong>What SHAI&rsquo;s server keeps:</strong> the tokens, encrypted before they are stored, your Withings user number, and which phone connected. <b>It does not keep your readings.</b> When SHAI asks for new readings, the server fetches them from Withings and passes them straight to your iPhone without saving them.</li>
   <li><strong>On your iPhone:</strong> your blood pressure readings are kept on the phone for up to a year. SHAI does not write them to Apple Health.</li>
+  <li><strong>A Bluetooth blood pressure monitor.</strong> If you pair one in Settings, SHAI asks iOS for Bluetooth and reads each reading straight from the monitor on your iPhone, and sets the monitor&rsquo;s clock. Nothing goes to SHAI&rsquo;s server or to the monitor&rsquo;s maker. You can forget the monitor at any time.</li>
   <li><strong>Blood pressure from Apple Health.</strong> If you turn this on, SHAI asks Health for permission to read blood pressure, and reads it on your iPhone. It is not uploaded.</li>
   <li><strong>Aura.</strong> If you share your Health data with Aura, a short description of your readings goes with each question: your latest reading, your 7-day average and your morning and evening averages. It is not stored (see &ldquo;Talking to Aura&rdquo;).</li>
   <li><strong>Disconnecting</strong> deletes the tokens from SHAI&rsquo;s server and removes the Withings readings from SHAI. Your readings stay in your Withings account. &ldquo;Delete my data&rdquo; removes the tokens as well. You can also remove SHAI&rsquo;s access from your Withings account settings.</li>
