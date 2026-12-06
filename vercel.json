@@ -48,6 +48,14 @@
       "destination": "/api/quota?op=snore"
     },
     {
+      "source": "/api/withings",
+      "destination": "/api/quota?op=withings"
+    },
+    {
+      "source": "/api/withings-callback",
+      "destination": "/api/quota?op=withings-callback"
+    },
+    {
       "source": "/api/app-store-notifications",
       "destination": "/api/quota?op=notify"
     },
