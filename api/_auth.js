@@ -118,7 +118,106 @@ async function verify(req, canonical, { rawBody = '', rawBodyBinding = false } =
   }
   if (counter === null) throw lastError || new Error('assertion did not verify');
 
+  rememberKey(keyId, record.public_key_pem);
   return { keyId, counter, environment: record.environment, unlimited: !!record.unlimited };
+}
+
+// ONE DATABASE TRIP INSTEAD OF TWO, FOR READ AND RESEARCH (search speed,
+// 2026-12-06).
+//
+// A signed request used to cost two round trips to the database before its
+// real work: agni_attest_begin (claim the challenge, fetch the public key),
+// then the class gate (counter and allowance). The begin trip exists mostly to
+// fetch the public key, and a key's public key never changes. So a warm
+// instance remembers it, checks the signature first, and then makes ONE call,
+// agni_attest_begin_gate, which claims the challenge, refuses a revoked key and
+// runs the very same gate inside one transaction.
+//
+// WHAT STAYS THE SAME. The challenge is still claimed once and only while
+// fresh, revocation is still read from the database on every request, and the
+// counter window is still enforced, by the gate (the signature check here is
+// told nothing about the stored counter, because the gate refuses a stale one
+// either way). The AI class keeps the two-call path: its gate is a different
+// function, and an AI call takes seconds, so the trip saved would not show.
+// A cold instance, an unknown key, or a database without the new function
+// all fall back to the original path, unchanged.
+const KEY_CACHE_LIMIT = 5000;
+const knownKeys = new Map();
+
+function rememberKey(keyId, publicKeyPem) {
+  if (!keyId || !publicKeyPem) return;
+  if (knownKeys.size >= KEY_CACHE_LIMIT) knownKeys.clear();
+  knownKeys.set(keyId, publicKeyPem);
+}
+
+export function _forgetKeysForTests() { knownKeys.clear(); }
+export function _rememberKeyForTests(keyId, pem) { rememberKey(keyId, pem); }
+
+let beginGateMissing = false;
+
+function classLimits(meterClass) {
+  return meterClass === MeterClass.read
+    ? { perMinute: Number(process.env.READ_PER_MINUTE || 120), perDay: Number(process.env.READ_PER_DAY || 4000) }
+    : { perMinute: Number(process.env.RESEARCH_PER_MINUTE || 6), perDay: Number(process.env.RESEARCH_PER_DAY || 120) };
+}
+
+/// Null means "take the original path": no headers, a key this instance has
+/// not seen, or the database function not installed. Throws when the request
+/// is provably bad (a signature that does not verify against the known key).
+async function verifyAndGateInOneTrip(req, canonical, { rawBody = '', rawBodyBinding = false } = {}, meterClass) {
+  if (beginGateMissing || meterClass === MeterClass.ai) return null;
+  const keyId = req.headers['x-agni-key-id'];
+  const assertion = req.headers['x-agni-assertion'];
+  const challenge = req.headers['x-agni-challenge'];
+  if (!keyId || !assertion || !challenge) return null;
+  const publicKeyPem = knownKeys.get(keyId);
+  if (!publicKeyPem) return null;
+
+  const challengeBytes = Buffer.from(challenge, 'base64');
+  const bindings = [createHash('sha256').update(canonical).digest()];
+  if (rawBodyBinding) bindings.push(createHash('sha256').update(rawBody || '').digest());
+  let counter = null;
+  let lastError = null;
+  for (const binding of bindings) {
+    try {
+      ({ counter } = verifyAssertion({
+        assertionBase64: assertion,
+        clientData: Buffer.concat([challengeBytes, binding]),
+        publicKeyPem,
+        storedCounter: -1
+      }));
+      break;
+    } catch (error) {
+      lastError = error;
+    }
+  }
+  if (counter === null) throw lastError || new Error('assertion did not verify');
+
+  const limits = classLimits(meterClass);
+  let rows;
+  try {
+    rows = await supabaseRPC('agni_attest_begin_gate', {
+      p_key_id: keyId, p_nonce: challenge, p_max_age_seconds: 300,
+      p_counter: counter, p_class: meterClass,
+      p_per_minute: limits.perMinute, p_per_day: limits.perDay
+    });
+  } catch (error) {
+    // Not installed yet (or renamed): stop trying on this instance and let
+    // the original path answer. Nothing was claimed, so it can.
+    if (/agni_attest_begin_gate|PGRST202|42883/.test(String(error?.message || error))) {
+      beginGateMissing = true;
+      return null;
+    }
+    throw error;
+  }
+  const row = Array.isArray(rows) ? rows[0] : rows;
+  if (!row || row.known === false) throw new Error('key is not registered');
+  if (!row.claimed) throw new Error('challenge was stale or already used');
+  if (row.revoked) throw new Error('key is revoked');
+  return {
+    verified: { keyId, counter, environment: row.environment, unlimited: !!row.unlimited },
+    gate: { allowed: !!row.allowed, reason: row.reason, retry_after: row.retry_after || 0 }
+  };
 }
 
 /// Applies the allowance for one class.
@@ -160,12 +259,9 @@ async function meter(keyId, counter, meterClass) {
     p_key_id: keyId,
     p_counter: counter,
     p_class: meterClass,
-    p_per_minute: meterClass === MeterClass.read
-      ? Number(process.env.READ_PER_MINUTE || 120)
-      : Number(process.env.RESEARCH_PER_MINUTE || 6),
-    p_per_day: meterClass === MeterClass.read
-      ? Number(process.env.READ_PER_DAY || 4000)
-      : Number(process.env.RESEARCH_PER_DAY || 120),
+    // Shared with agni_attest_begin_gate so the two paths cannot drift.
+    p_per_minute: classLimits(meterClass).perMinute,
+    p_per_day: classLimits(meterClass).perDay,
     p_previous_cost_usd: 0,
     // 0 switches the old research spend caps off in the SQL; agni_reserve
     // meters research and ingredient spend now, from real usage.
@@ -213,8 +309,14 @@ export async function authenticate(req, {
   const ipHash = hashIP(req);
 
   let verified = null;
+  let gate = null;
   try {
-    verified = await verify(req, canonical, { rawBody, rawBodyBinding });
+    const fast = await verifyAndGateInOneTrip(req, canonical, { rawBody, rawBodyBinding }, meterClass);
+    if (fast) {
+      ({ verified, gate } = fast);
+    } else {
+      verified = await verify(req, canonical, { rawBody, rawBodyBinding });
+    }
   } catch (error) {
     report('attestation', error);
     return { ok: false, path: AuthPath.refused, status: 401, reason: 'verification', ipHash };
@@ -240,12 +342,13 @@ export async function authenticate(req, {
     return { ok: false, path: AuthPath.refused, status: 401, reason: 'unverified', ipHash };
   }
 
-  let gate;
-  try {
-    gate = await meter(verified.keyId, verified.counter, meterClass);
-  } catch (error) {
-    report('metering', error);
-    return { ok: false, path: AuthPath.refused, status: 401, reason: 'metering', ipHash };
+  if (!gate) {
+    try {
+      gate = await meter(verified.keyId, verified.counter, meterClass);
+    } catch (error) {
+      report('metering', error);
+      return { ok: false, path: AuthPath.refused, status: 401, reason: 'metering', ipHash };
+    }
   }
 
   if (!gate.allowed) {

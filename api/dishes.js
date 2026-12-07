@@ -1,4 +1,4 @@
-import { readJSONBody, json, report, searchDishes, submitDish } from './_lib.js';
+import { readJSONBody, json, report, searchDishes, submitDish, cachedVariants } from './_lib.js';
 import { authenticate, recordAuth, MeterClass } from './_auth.js';
 
 /// The shared dish table, both halves on one endpoint.
@@ -50,9 +50,22 @@ export default async function handler(req, res) {
       json(res, 200, { dishes: [] });
       return;
     }
+    // THE SAVED VARIANTS RIDE ALONG (search speed, 2026-12-06). `v` is the
+    // variant cache key, sent by SHAI 1.5 and later. It used to be a second
+    // signed request after a longer wait; asking both in one call, read in
+    // parallel here, puts popular dishes' versions on screen about a second
+    // sooner. Same answer as GET /api/variants, which older builds still use.
+    // The field is present only when asked, and null means "nothing saved".
+    const variantKey = String(req.query?.v || '').trim().toLowerCase();
+    const wantsVariants = variantKey.length >= 4 && variantKey.length <= 60;
     try {
-      const dishes = await searchDishes(query, Number(req.query?.limit) || 15);
-      json(res, 200, { dishes });
+      const [dishes, variants] = await Promise.all([
+        searchDishes(query, Number(req.query?.limit) || 15),
+        wantsVariants
+          ? cachedVariants(variantKey).catch(error => { report('dishes/variants', error); return null; })
+          : Promise.resolve(undefined)
+      ]);
+      json(res, 200, wantsVariants ? { dishes, variants } : { dishes });
     } catch (error) {
       report('dishes/search', error);
       // Empty rather than an error status. Search that cannot reach the shared
