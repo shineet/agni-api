@@ -7,6 +7,7 @@ import {
 import { resolveCaller, entitlementRefusal, limitsFor } from './_caller.js';
 import { supabaseRPC } from './_supabase.js';
 import { companionHandler } from './_companion.js';
+import { auraPassHandler } from './_aura-pass.js';
 
 /// Ask a model what a food IS, and what goes into it.
 ///
@@ -184,6 +185,7 @@ function cacheKey(query, retrieve) {
 export default async function handler(req, res) {
   // /api/companion lands here (vercel.json): the twelve-function limit.
   if (req.query?.op === 'companion') return companionHandler(req, res);
+  if (req.query?.op === 'aura-pass') return auraPassHandler(req, res);
   if (req.method !== 'POST') return json(res, 405, { error: 'POST only.' });
 
   let rawBody, body;

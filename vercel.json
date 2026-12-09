@@ -44,6 +44,10 @@
       "destination": "/api/research?op=companion"
     },
     {
+      "source": "/api/aura-pass",
+      "destination": "/api/research?op=aura-pass"
+    },
+    {
       "source": "/api/snore",
       "destination": "/api/quota?op=snore"
     },
