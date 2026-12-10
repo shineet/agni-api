@@ -11,6 +11,9 @@
 //                                                                   five minutes, replacing the row) or { v: 1, base, b64 } (208)
 //     get { from, to }              -> { paired, nights: [...] }    the partner's nights in that time
 //     compared { from, to }         -> { deleted }                  the partner's marks for that time are dropped
+//     bp-send { reading }           -> { sent: true }               a shared cuff's reading for the partner's phone
+//                                                                   (reading: { id, at, sys, dia, pulse? }; 2026-12-09)
+//     bp-take                       -> { readings: [...] }          what the partner sent, deleted as it is handed over
 //
 // WHY ITS OWN FUNCTION IS NOT ONE: Vercel's Hobby plan counts functions and this project is at its twelve, so it rides
 // on quota.js the way the companion rides on research.js. The phone signs the public path, /api/snore.
@@ -32,7 +35,16 @@ function when(v) {
 /// The checks, apart from the database, so they can be tested without one.
 export function validateSnore(action, body) {
   switch (action) {
-    case 'clock': case 'pair-start': case 'status': case 'unpair': return null;
+    case 'clock': case 'pair-start': case 'status': case 'unpair': case 'bp-take': return null;
+    case 'bp-send': {
+      const r = body.reading || {};
+      if (typeof r.id !== 'string' || !r.id || r.id.length > 160) return 'reading.id must be a short string';
+      if (!when(r.at)) return 'reading.at must be a time';
+      if (!Number.isInteger(r.sys) || r.sys <= 40 || r.sys >= 300) return 'reading.sys out of range';
+      if (!Number.isInteger(r.dia) || r.dia <= 20 || r.dia >= 200) return 'reading.dia out of range';
+      if (r.pulse != null && (!Number.isInteger(r.pulse) || r.pulse <= 20 || r.pulse >= 250)) return 'reading.pulse out of range';
+      return null;
+    }
     case 'pair-join':
       return /^\d{6}$/.test(String(body.code || '')) ? null : 'code must be six digits';
     case 'put': {
@@ -93,7 +105,12 @@ export async function snoreHandler(req, res, rawBody, body) {
                                                  ? { v: 2, start: body.marks.start, step: 0.75, b64: body.marks.b64 }
                                                  : { v: 1, base: body.marks.base, b64: body.marks.b64 } }),
     get: () => supabaseRPC('agni_snore_get', { p_device: device, p_from: when(body.from), p_to: when(body.to) }),
-    compared: () => supabaseRPC('agni_snore_compared', { p_device: device, p_from: when(body.from), p_to: when(body.to) })
+    compared: () => supabaseRPC('agni_snore_compared', { p_device: device, p_from: when(body.from), p_to: when(body.to) }),
+    // A shared cuff's reading handed to the partner's phone (migrations/2026-12-09-partner-bp.sql).
+    'bp-send': () => supabaseRPC('agni_bp_send', { p_device: device, p_id: body.reading.id,
+                                                   p_reading: { at: when(body.reading.at), sys: body.reading.sys, dia: body.reading.dia,
+                                                                pulse: body.reading.pulse ?? null } }),
+    'bp-take': () => supabaseRPC('agni_bp_take', { p_device: device })
   }[action];
   try {
     const out = await call();

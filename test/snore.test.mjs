@@ -55,3 +55,31 @@ test('snore: every object is agni_ (covered by the lockdown) and nothing existin
   assert.match(sql, /enable row level security/);
   assert.match(sql, /interval '7 days'/);
 });
+
+test('partner bp: a reading for the partner is checked before it goes anywhere', () => {
+  const ok = { id: 'abc-1765300000-128-82', at: '2026-12-09T20:10:00Z', sys: 128, dia: 82, pulse: 64 };
+  assert.equal(validateSnore('bp-send', { reading: ok }), null);
+  assert.equal(validateSnore('bp-send', { reading: { ...ok, pulse: undefined } }), null);
+  assert.equal(validateSnore('bp-take', {}), null);
+  assert.ok(validateSnore('bp-send', {}));
+  assert.ok(validateSnore('bp-send', { reading: { ...ok, sys: 400 } }));
+  assert.ok(validateSnore('bp-send', { reading: { ...ok, dia: 12.5 } }));
+  assert.ok(validateSnore('bp-send', { reading: { ...ok, at: 'yesterday-ish' } }));
+  assert.ok(validateSnore('bp-send', { reading: { ...ok, id: 'x'.repeat(200) } }));
+  assert.ok(validateSnore('bp-send', { reading: { ...ok, pulse: 5 } }));
+});
+
+test('partner bp: agni_ objects only, row level security, 14 days at most, delivered only from the current partner', () => {
+  const sql = readFileSync(new URL('../migrations/2026-12-09-partner-bp.sql', import.meta.url), 'utf8');
+  const names = [...sql.matchAll(/create (?:or replace function|table if not exists|index if not exists) (\w+)/g)].map(m => m[1]);
+  for (const n of names) assert.match(n, /^agni_/);
+  assert.doesNotMatch(sql, /\b(drop|alter function|truncate)\b/i);
+  assert.match(sql, /alter table agni_partner_bp enable row level security/);
+  assert.match(sql, /interval '14 days'/);
+  assert.match(sql, /b\.sender = p\.partner/);
+  // Unpair still removes the nights and the pair, and now the readings too.
+  assert.match(sql, /delete from agni_snore_nights where device = p_device or device = other/);
+  assert.match(sql, /delete from agni_partner_bp where recipient in/);
+  const del = readFileSync(new URL('../api/_deletion.js', import.meta.url), 'utf8');
+  assert.match(del, /agni_bp_forget/);
+});

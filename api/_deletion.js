@@ -139,6 +139,9 @@ export async function deleteData(req, res, auth, body) {
     // Withings: the encrypted tokens (migrations/2026-12-05-withings.sql). Same rule: never fails the deletion.
     try { await supabaseRPC('agni_withings_forget', { p_device: deviceSubject }); }
     catch (error) { report('deletion withings', new Error('withings forget failed')); }
+    // Blood pressure readings waiting for, or sent from, this phone (migrations/2026-12-09-partner-bp.sql). Same rule.
+    try { await supabaseRPC('agni_bp_forget', { p_device: deviceSubject }); }
+    catch (error) { report('deletion partner bp', new Error('partner bp forget failed')); }
   }
   return json(res, 200, shape(scope, rows));
 }
