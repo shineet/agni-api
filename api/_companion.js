@@ -56,7 +56,7 @@ export const DEEP = {
   webSearches: 2
 };
 
-/// PHOTOS (2026-11-29): up to three JPEGs the person attached to THIS question, from the camera or Photos (screenshots
+/// PHOTOS (2026-11-29): up to ten JPEGs (three until 2026-12-10; the phone shares bytesTotal between them) the person attached to THIS question, from the camera or Photos (screenshots
 /// included). Shared by every app with Aura through AuraKit's AuraPhotoEncoder, which already makes them JPEG, longest
 /// side 1600 px, about 0.8 quality and at most 1.5 MB each, so these limits refuse only a client that skipped it.
 ///   bytesTotal: Vercel refuses a request body over 4.5 MB before this code runs, with an error the phone cannot
@@ -66,7 +66,7 @@ export const DEEP = {
 ///   step, which resends them), so the day cost caps see a photo question at its real price.
 /// Photos ride on the current question only. History stays text: the phone never resends an earlier photo.
 export const IMAGES = {
-  max: 3,
+  max: 10,
   mediaType: 'image/jpeg',
   bytesEach: 1_500_000,
   bytesTotal: 3_000_000,

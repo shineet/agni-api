@@ -591,8 +591,9 @@ test('photos: the wrong type is refused, whether labelled so or only in the byte
   assert.match(validateImages({ 0: jpeg() }), /must be a list/);
 });
 
-test('photos: more than three is refused', () => {
-  assert.match(validateImages([jpeg(), jpeg(), jpeg(), jpeg()]), /at most 3/);
+test('photos: ten pass, more than ten is refused', () => {
+  assert.equal(validateImages(Array.from({ length: 10 }, () => jpeg())), null);
+  assert.match(validateImages(Array.from({ length: 11 }, () => jpeg())), /at most 10/);
 });
 
 test('photos: the limits keep a full request under Vercel\'s 4.5 MB body limit', () => {
