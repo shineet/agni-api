@@ -1,8 +1,8 @@
 import { checkQuota, json, report, readJSONBody } from './_lib.js';
 import { authenticate, recordAuth, MeterClass } from './_auth.js';
 import { supabaseRPC } from './_supabase.js';
-import { resolveCaller, allowanceStatus, MAX_KEYS_PER_SUBSCRIPTION } from './_caller.js';
-import { cleanId, raiseAlert } from './_billing.js';
+import { resolveCaller, allowanceStatus, readWelcome, MAX_KEYS_PER_SUBSCRIPTION } from './_caller.js';
+import { cleanId, raiseAlert, welcomeEligible, welcomeFrom } from './_billing.js';
 import { verifyAppStoreJWS, transactionState, upsertSubscription, handleNotification, isGift, recordGift, subjectFor } from './_storekit.js';
 import { deviceCheckConfigured, queryBits, setBits } from './_devicecheck.js';
 import { contribMigration } from './_contrib-migration.js';
@@ -134,6 +134,32 @@ async function status(req, res, auth) {
       }
     } catch (error) {
       report('devicecheck query', error);
+    }
+  }
+
+  // START THE FREE FIRST WEEK, only for an app that knows about it (1.4 sends
+  // welcome=1): a 1.3 app would unlock Pro with nothing saying why or when it ends.
+  if (req.query?.welcome === '1' && caller.tier === 'free' && caller.enforced && welcomeFrom()
+      && caller.context?.device_subject) {
+    try {
+      const device = caller.context.device_subject;
+      const current = caller.freeWeek ?? await readWelcome(device);
+      if (welcomeEligible({ context: caller.context, createdAt: current?.createdAt, startedAt: current?.startedAt,
+                            from: welcomeFrom(), deviceCheck: deviceCheckConfigured() })) {
+        const started = await readWelcome(device, { start: true });
+        if (started?.startedAt) {
+          // The week replaces the 3-photo / 10-search sample, on this device and, through
+          // DeviceCheck, on this phone after a reinstall or an erase.
+          await supabaseRPC('agni_mark_device', { p_subject: device, p_photo: true, p_search: true });
+          if (deviceCheckConfigured() && deviceToken) {
+            setBits(deviceToken, auth.environment, { photo: true, search: true })
+              .catch(error => report('devicecheck welcome', error));
+          }
+          caller = await resolveCaller(auth, { installId });
+        }
+      }
+    } catch (error) {
+      report('free week start', error);
     }
   }
 

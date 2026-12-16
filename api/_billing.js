@@ -565,6 +565,43 @@ export function periodFor(tier, subscription, now = new Date()) {
   return { start, end: next < end ? next : end };
 }
 
+// MARK: - Free first week (SHAI 1.4, 2026-12-16)
+
+/// Shine: "I want people to have 7 days free before asking them to subscribe".
+/// A device that has never subscribed gets one week of trial-tier use, with no
+/// purchase, from the first time a 1.4 app asks for its allowance. Off unless
+/// WELCOME_WEEK_FROM is set (an ISO date): devices first seen before it are
+/// existing installs and always qualify once; a device first seen after it
+/// qualifies only when DeviceCheck does not show this phone already used its
+/// start (both bits set), so deleting the app or erasing the phone does not buy
+/// another week.
+export const WELCOME_DAYS = 7;
+
+export function welcomeFrom() {
+  const v = process.env.WELCOME_WEEK_FROM;
+  if (!v) return null;
+  const d = new Date(v);
+  return Number.isNaN(d.getTime()) ? null : d;
+}
+
+/// The week as the app sees it, or null when there has never been one.
+export function welcomeWindow(startedAt, now = new Date()) {
+  if (!startedAt) return null;
+  const start = new Date(startedAt);
+  const end = new Date(start.getTime() + WELCOME_DAYS * 86_400_000);
+  return { startedAt: start, endsAt: end, active: now >= start && now < end };
+}
+
+/// Whether a free device may START its week now.
+export function welcomeEligible({ context, createdAt, startedAt, from, deviceCheck }) {
+  if (!from || startedAt) return false;
+  if (context?.subscription_subject) return false;            // has subscribed, now or before
+  if (deviceCheck && !context?.devicecheck_checked_at) return false; // not checked yet: next refresh
+  const existing = createdAt && new Date(createdAt) < from;
+  if (existing) return true;
+  return !(context?.free_photo_exhausted && context?.free_search_exhausted);
+}
+
 // MARK: - Tier
 
 /// What a key is entitled to right now, from verified state only.

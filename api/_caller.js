@@ -4,7 +4,8 @@
 
 import { supabaseRPC } from './_supabase.js';
 import {
-  allowances, billingEnforced, billingEnforcedFor, budgetTierFor, cleanId, FEATURES, freeAIEnabled, periodFor, planOf, tierFor
+  allowances, billingEnforced, billingEnforcedFor, budgetTierFor, cleanId, FEATURES, freeAIEnabled, periodFor, planOf, tierFor,
+  welcomeFrom, welcomeWindow
 } from './_billing.js';
 import { deviceCheckConfigured } from './_devicecheck.js';
 
@@ -48,9 +49,26 @@ export async function resolveCaller(auth, { installId } = {}) {
   // Per caller, not global: a device listed in BILLING_ENFORCED_DEVICES sees
   // launch behaviour (Free until it subscribes) while the switch is off.
   const enforced = billingEnforcedFor(context.device_subject);
-  const tier = tierFor(context, { enforced });
+  let tier = tierFor(context, { enforced });
   const subscribed = tier === 'trial' || tier === 'pro';
+
+  // THE FREE FIRST WEEK: a free device inside its week is metered as the trial,
+  // on the device subject, for the week itself.
+  let freeWeek = null;
+  if (tier === 'free' && enforced && welcomeFrom() && context.device_subject) {
+    freeWeek = await readWelcome(context.device_subject);
+    if (freeWeek?.window?.active) {
+      tier = 'trial';
+      return {
+        tier, budgetTier: 'trial',
+        subject: context.device_subject, subjectKind: 'device',
+        deviceSubject: context.device_subject, enforced, context, freeWeek,
+        period: { start: freeWeek.window.startedAt, end: freeWeek.window.endsAt }
+      };
+    }
+  }
   return {
+    freeWeek,
     tier,
     // Sandbox subscriptions unlock Pro but are accounted as `sandbox`.
     budgetTier: budgetTierFor(tier, context),
@@ -63,6 +81,20 @@ export async function resolveCaller(auth, { installId } = {}) {
     context,
     period: periodFor(tier, context)
   };
+}
+
+/// The device's free week from the database. A missing function or column (the
+/// migration not applied yet) reads as no week, never as an error.
+export async function readWelcome(deviceSubject, { start = false } = {}) {
+  try {
+    const rows = await supabaseRPC('agni_welcome', { p_subject: deviceSubject, p_start: start });
+    const row = Array.isArray(rows) ? rows[0] : rows;
+    if (!row) return null;
+    return { createdAt: row.created_at || null, startedAt: row.welcome_started_at || null,
+             window: welcomeWindow(row.welcome_started_at) };
+  } catch {
+    return null;
+  }
 }
 
 /// Whether this caller may use this feature at all, before any money moves.
@@ -132,6 +164,13 @@ export async function allowanceStatus(caller) {
     // which world they are in. Null on Free.
     environment: caller.tier === 'pro' || caller.tier === 'trial' ? (caller.context?.environment || null) : null,
     isTrial: caller.tier === 'trial',
+    // The free first week (1.4): when it ends, and whether it is still running.
+    // Present after it ends too, so the app can say the week is over.
+    freeWeek: caller.freeWeek?.window ? {
+      startedAt: caller.freeWeek.window.startedAt.toISOString(),
+      endsAt: caller.freeWeek.window.endsAt.toISOString(),
+      active: caller.freeWeek.window.active
+    } : null,
     subscriptionExpiresAt: caller.context?.expires_date || null,
     // No reset for the Free sample: it is introductory, not monthly.
     periodStart: caller.tier === 'free' ? null : periodStart,
