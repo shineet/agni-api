@@ -110,7 +110,7 @@ export default async function handler(req, res) {
     // app is already sitting in TestFlight on their phone.
     if (result.already) {
       return json(res, 200, { ok: true, status: 'already_tester', title: 'You already have it',
-        message: 'That address is already a TestFlight tester for Agni. Open TestFlight on your iPhone and Agni is there, no new invitation needed.' });
+        message: 'That address is already a TestFlight tester for SHAI. Open TestFlight on your iPhone and SHAI is there, no new invitation needed.' });
     }
 
     return json(res, 200, { ok: true, status: 'invited', title: 'Check your email',

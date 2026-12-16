@@ -262,9 +262,9 @@ test('an image larger than the app sends is refused; one whose size is unreadabl
     messages: [{ role: 'user', content: [{ type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data } },
                                          { type: 'text', text: 't' }] }] });
   assert.equal(validateModelRequest('photo', with_(jpegHeader(1568, 1176))), null);
-  assert.match(validateModelRequest('photo', with_(jpegHeader(4032, 3024))), /larger than Agni sends/);
+  assert.match(validateModelRequest('photo', with_(jpegHeader(4032, 3024))), /larger than SHAI sends/);
   const check = { ...with_(pngHeader(1568, 1568)), model: 'claude-haiku-4-5' };
-  assert.match(validateModelRequest('drink_check', check), /larger than Agni sends/);
+  assert.match(validateModelRequest('drink_check', check), /larger than SHAI sends/);
   assert.equal(imageTokenBound('claude-sonnet-5', jpegHeader(1568, 1176)), Math.ceil(1568 * 1176 / 750) + 85);
   assert.equal(imageTokenBound('claude-sonnet-5', 'garbage'), 4_784);
 });

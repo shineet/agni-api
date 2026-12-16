@@ -277,7 +277,7 @@ export function validateModelRequest(feature, request) {
       if (source.data.length > (spec.maxImageB64 || 0)) return 'That photo was too large to send.';
       const size = imageDimensions(source.data);
       const edge = MAX_IMAGE_EDGE[feature] || MAX_IMAGE_EDGE.default;
-      if (size && Math.max(size.width, size.height) > edge) return 'That photo was larger than Agni sends.';
+      if (size && Math.max(size.width, size.height) > edge) return 'That photo was larger than SHAI sends.';
       images += 1;
     } else {
       return `Content of type ${block?.type} is not allowed.`;
@@ -776,7 +776,7 @@ export function allowanceRefusal(refused, { tier, bucket, limit }) {
     case 'allowance': {
       const words = BUCKET_WORDS[bucket] || 'AI actions';
       const message = tier === 'free'
-        ? `You have used the free ${words}. Agni Pro includes more. ${fallback}`
+        ? `You have used the free ${words}. SHAI Pro includes more. ${fallback}`
         : `You have used this period's ${words}. ${fallback}`;
       return { status: 402, type: 'allowanceExhausted', message, ...base };
     }
@@ -791,7 +791,7 @@ export function allowanceRefusal(refused, { tier, bucket, limit }) {
     case 'budget_early':
       return { status: 402, type: 'allowanceExhausted',
                message: 'AI analysis is paused by a cost safeguard before your allowance ran out. '
-                 + 'This has been recorded. Contact support with your Support ID (Settings > Agni Pro) '
+                 + 'This has been recorded. Contact support with your Support ID (Settings > SHAI Pro) '
                  + `to have it reviewed. ${fallback}`,
                ...base, bucket: 'cost', safeguard: true };
     case 'burst':
@@ -808,7 +808,7 @@ export function allowanceRefusal(refused, { tier, bucket, limit }) {
       return { status: 409, type: 'duplicateRequest', message: 'That request is already being handled.', ...base };
     case 'action_limit':
     case 'busy':
-      return { status: 429, type: 'rateLimited', message: 'Agni is catching up. Try again in a moment.', ...base };
+      return { status: 429, type: 'rateLimited', message: 'SHAI is catching up. Try again in a moment.', ...base };
     default:
       return { status: 503, type: 'serviceUnavailable',
                message: `AI analysis is unavailable right now. ${fallback}`, ...base };
@@ -818,7 +818,7 @@ export function allowanceRefusal(refused, { tier, bucket, limit }) {
 export function subscriptionRequired(feature) {
   return {
     status: 402, type: 'subscriptionRequired', feature,
-    message: 'This is part of Agni Pro. Search, barcode and quick add still work.'
+    message: 'This is part of SHAI Pro. Search, barcode and quick add still work.'
   };
 }
 

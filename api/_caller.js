@@ -73,7 +73,7 @@ export function entitlementRefusal(caller, feature) {
   if (!spec.tiers.includes(caller.tier)) {
     return {
       status: 402, type: 'subscriptionRequired', feature, tier: caller.tier,
-      message: 'This is part of Agni Pro. Search, barcode and quick add still work.'
+      message: 'This is part of SHAI Pro. Search, barcode and quick add still work.'
     };
   }
   if (caller.tier === 'free' && !freeAIEnabled()) {
@@ -88,7 +88,7 @@ export function entitlementRefusal(caller, feature) {
   if (caller.tier === 'free' && deviceCheckConfigured() && !caller.context?.devicecheck_checked_at) {
     return {
       status: 428, type: 'deviceCheckRequired', tier: caller.tier,
-      message: 'Agni needs to check this device first.'
+      message: 'SHAI needs to check this device first.'
     };
   }
   return null;

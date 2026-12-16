@@ -142,7 +142,7 @@ export function refusal(reason) {
     case 'minute':
     case 'hour':
       return { status: 429, type: AgniError.rateLimited,
-               message: 'Agni is catching up. Try again in a moment, or log this meal by hand.' };
+               message: 'SHAI is catching up. Try again in a moment, or log this meal by hand.' };
     case 'day':
       return { status: 429, type: AgniError.usageLimitReached,
                message: "That is today's limit for photo analysis. You can still log meals by hand." };
