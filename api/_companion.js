@@ -155,7 +155,7 @@ const SCHEMA = {
   missing: SL,
   // Weight over the last 90 days in words, and the goal (2026-11-28). Health only. Optional.
   weight: { trend: S, goal: S },
-  // Blood pressure in words (SHAI 1.5): latest, 7-day average, mornings, evenings. Withings or Apple Health. Health only.
+  // Blood pressure in words (SHAI 1.5): latest, 7-day average, mornings, evenings. Apple Health or a Bluetooth cuff. Health only.
   bloodPressure: S,
   // insights: the sentences the phone's own cards already show (meal times, dinner and sleep, mood and sleep, the
   // snoring trend), at most 12 of 200 characters. Sentences, not statistics: the phone worked them out. Optional.
