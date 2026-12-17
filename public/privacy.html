@@ -66,7 +66,7 @@ footer a{color:var(--ink3)}
 
 <header>
   <div class="brand"><svg class="flame" viewBox="0 0 24 24" aria-hidden="true"><path fill="#F0894A" d="M12 1.6c.5 3.4-1.3 4.7-2.7 6.2C7.7 9.5 6.4 11 6.4 13.6a5.6 5.6 0 0 0 11.2 0c0-2-.8-3.3-1.8-4.6-.4 1-1 1.7-1.8 2.1.5-2.3-.1-4.6-2-9.5Z"/></svg><b>SHAI Health</b><span>Understand what shapes<br>how you feel.</span></div>
-  <p class="mono" style="margin:0 0 16px">Privacy Policy &middot; SHAI Health &middot; Last updated 9 December 2026</p>
+  <p class="mono" style="margin:0 0 16px">Privacy Policy &middot; SHAI Health &middot; Last updated 16 December 2026</p>
   <h1>Your food diary and your health data stay on your phone.</h1>
   <p class="lede">SHAI has <strong>no accounts and no sign-in</strong>, and it does not ask for your name. This page sets out what the app keeps on your phone, what it sends away and why, who receives it, and how long it is kept.</p>
 </header>
@@ -152,16 +152,13 @@ footer a{color:var(--ink3)}
 </ul>
 
 <h2>Blood pressure</h2>
-<p>These arrive in SHAI 1.4 (build 228; sharing a monitor from build 229).</p>
+<p>These arrive in SHAI 1.4.</p>
 <ul>
-  <li><strong>Connecting Withings is your choice.</strong> In Settings &gt; Health &amp; Body you can connect your Withings account. You sign in on Withings&rsquo; own page, and SHAI never sees your Withings password. Withings then gives SHAI&rsquo;s server a pair of access tokens for your blood pressure, weight and other body measurements (Withings&rsquo; &ldquo;user.metrics&rdquo; permission). SHAI only reads blood pressure and pulse.</li>
-  <li><strong>What SHAI&rsquo;s server keeps:</strong> the tokens, encrypted before they are stored, your Withings user number, and which phone connected. <b>It does not keep your readings.</b> When SHAI asks for new readings, the server fetches them from Withings and passes them straight to your iPhone without saving them.</li>
   <li><strong>On your iPhone:</strong> your blood pressure readings are kept on the phone for up to a year. SHAI does not write them to Apple Health.</li>
   <li><strong>A Bluetooth blood pressure monitor.</strong> If you pair one in Settings, SHAI asks iOS for Bluetooth and reads each reading straight from the monitor on your iPhone, and sets the monitor&rsquo;s clock. Nothing goes to the monitor&rsquo;s maker. Because anyone can use the monitor, SHAI asks whether each new reading is yours and saves only the ones you say are; on a monitor with user buttons you can choose your user number instead. You can forget the monitor at any time.</li>
   <li><strong>Sending a reading to your partner (from SHAI 1.4, build 229).</strong> If your iPhone shares a bed with your partner&rsquo;s in SHAI (see &ldquo;Snoring, mood and sharing a bed&rdquo;), you can send a reading that is theirs to their SHAI. Only when you tap Send, that one reading (its time, systolic, diastolic and pulse) goes to SHAI&rsquo;s server, marked for your partner&rsquo;s iPhone, and is deleted from the server as soon as their SHAI collects it, and after 14 days in any case. No name or note goes with it. The partner&rsquo;s name on the Send button stays on your iPhone. Stopping sharing, or &ldquo;Delete my data&rdquo; on either iPhone, deletes any reading still waiting.</li>
   <li><strong>Blood pressure from Apple Health.</strong> If you turn this on, SHAI asks Health for permission to read blood pressure, and reads it on your iPhone. It is not uploaded.</li>
   <li><strong>Aura.</strong> If you share your Health data with Aura, a short description of your readings goes with each question: your latest reading, your 7-day average and your morning and evening averages. It is not stored (see &ldquo;Talking to Aura&rdquo;).</li>
-  <li><strong>Disconnecting</strong> deletes the tokens from SHAI&rsquo;s server and removes the Withings readings from SHAI. Your readings stay in your Withings account. &ldquo;Delete my data&rdquo; removes the tokens as well. You can also remove SHAI&rsquo;s access from your Withings account settings.</li>
   <li>The blood pressure ranges come from the American Heart Association. SHAI does not diagnose anything.</li>
 </ul>
 
@@ -259,7 +256,6 @@ footer a{color:var(--ink3)}
 <p>I do not sell your information. I share it only with the service providers below, only to run the features you use, and <strong>none of them receives your Apple Health records or your diary</strong>. The one thing that can reach Anthropic is the short Aura summary described above, and the Health-derived part of it only if you chose to share it.</p>
 <ul>
   <li><strong>Anthropic</strong> analyses photos, answers food questions and answers your questions to Aura. From SHAI 1.3 Aura may also use Anthropic&rsquo;s web search for general food questions; a search holds only the words of the question. Requests reach Anthropic from SHAI's server with no identifier of yours attached. SHAI's server keeps Anthropic's identifier for each request in its usage record. Anthropic's commercial terms say it &ldquo;may not train models on Customer Content&rdquo;. SHAI uses Anthropic's Claude Sonnet and Claude Haiku models.</li>
-  <li><strong>Withings</strong> (from SHAI 1.4, only if you connect it) sends your blood pressure readings to SHAI&rsquo;s server, which passes them to your iPhone. Withings receives nothing from SHAI except the requests for your readings.</li>
   <li><strong>Vercel</strong> runs SHAI's server in its US East (Washington, D.C.) region, and Aura&rsquo;s own server for general questions.</li>
   <li><strong>Supabase</strong> holds SHAI's database in its US East (North Virginia) region: the dish table, the caches, usage records, subscription status, blood pressure readings waiting for your partner&rsquo;s iPhone and, if you asked for a beta invitation, your email address.</li>
   <li><strong>USDA FoodData Central</strong> answers some food lookups. It receives a food name from SHAI's server and nothing else.</li>
@@ -282,7 +278,6 @@ footer a{color:var(--ink3)}
   <tr><td><b>Database backups</b></td><td>Deleted records stay in SHAI's daily database backups until those backups expire, up to 7 days later.</td></tr>
   <tr><td><b>Beta invitation email and name</b></td><td>Kept until you ask me to delete it.</td></tr>
   <tr><td><b>Snore tracking</b></td><td>The night&rsquo;s sound is deleted on your phone as soon as it is worked out, the next morning. What was found stays on your phone until you delete the night. Clips: for the period you choose (7, 30 or 90 days, or for good). Shared loudness: on SHAI&rsquo;s server until your partner&rsquo;s iPhone has compared, at most 7 days; deleted at once when either of you stops sharing.</td></tr>
-  <tr><td><b>Withings connection</b> (from SHAI 1.4)</td><td>The encrypted tokens stay on SHAI&rsquo;s server until you disconnect, delete your data, or Withings ends the access (unused for a year). Readings are not kept on the server. On your phone, readings are kept for up to a year.</td></tr>
   <tr><td><b>Blood pressure readings sent to your partner</b> (from SHAI 1.4, build 229)</td><td>On SHAI&rsquo;s server only until your partner&rsquo;s iPhone collects them, at most 14 days; deleted at once when either of you stops sharing or deletes your data.</td></tr>
   <tr><td><b>Mood check-ins</b></td><td>On your phone until you delete them or the app. Not on SHAI's server.</td></tr>
 </table>
