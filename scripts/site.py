@@ -11,6 +11,7 @@ ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "public")
 SITE = "https://shaihealth.app"
 STORE = "https://apps.apple.com/app/id6807508071"
 ICON = f"{SITE}/img/shai-icon.png"
+SHARE_IMG = f"{SITE}/img/shai-share.jpg"  # 1200x630, home page link previews (Meta ads, iMessage)
 
 home = open(os.path.join(ROOT, "share.html"), encoding="utf-8").read()
 CSS = re.search(r"<style>(.*?)</style>", home, re.S).group(1)
@@ -33,7 +34,7 @@ CSS += """
 APP_LD = {
     "@context": "https://schema.org", "@type": "SoftwareApplication", "name": "SHAI Health",
     "applicationCategory": "HealthApplication", "operatingSystem": "iOS 17 or later; watchOS",
-    "description": "SHAI reads your food, movement, workouts and sleep together, with Aura, a voice companion who knows your day.",
+    "description": "SHAI reads your food, movement, workouts, sleep and blood pressure together, with Aura, a voice companion who knows your day.",
     "url": SITE, "downloadUrl": STORE, "image": ICON,
     "offers": [
         {"@type": "Offer", "name": "Free", "price": "0", "priceCurrency": "USD"},
@@ -42,7 +43,8 @@ APP_LD = {
     ],
     "featureList": ["Meal photo calorie and macro estimates", "Nutrition label reading, barcode scan, search and voice logging",
                     "Daily food budget from Apple Health", "Apple Watch heart rate zone workouts",
-                    "Snore tracking with morning summary", "Aura voice companion"],
+                    "Snore tracking with morning summary", "Blood pressure from Apple Health or a Bluetooth cuff",
+                    "Apple Watch walk reminder", "Aura voice companion"],
 }
 ORG_LD = {"@context": "https://schema.org", "@type": "Organization", "name": "SHAI Health", "url": SITE, "logo": ICON,
           "contactPoint": {"@type": "ContactPoint", "contactType": "customer support", "url": f"{SITE}/support"}}
@@ -139,14 +141,15 @@ def ld(obj):
     return f'<script type="application/ld+json">{json.dumps(obj, ensure_ascii=False)}</script>'
 
 
-def head_tags(path, title, desc):
+def head_tags(path, title, desc, image=None):
     url = SITE + path
     t, d = html.escape(title), html.escape(desc)
     return (f'<link rel="canonical" href="{url}">\n<meta property="og:type" content="website">\n'
             f'<meta property="og:site_name" content="SHAI Health">\n<meta property="og:title" content="{t}">\n'
             f'<meta property="og:description" content="{d}">\n<meta property="og:url" content="{url}">\n'
-            f'<meta property="og:image" content="{ICON}">\n<meta name="twitter:card" content="summary">\n'
-            f'<meta name="apple-itunes-app" content="app-id=6807508071">')
+            + (f'<meta property="og:image" content="{image}">\n<meta property="og:image:width" content="1200">\n<meta property="og:image:height" content="630">\n<meta name="twitter:card" content="summary_large_image">\n'
+               if image else f'<meta property="og:image" content="{ICON}">\n<meta name="twitter:card" content="summary">\n')
+            + f'<meta name="apple-itunes-app" content="app-id=6807508071">')
 
 
 NAV = "".join(f'<a href="/{p[0]}">{p[1]}</a>' for p in PAGES if p[0] != "faq") + '<a href="/faq">FAQ</a>'
@@ -204,8 +207,8 @@ for p in PAGES:
     open(os.path.join(ROOT, p[0] + ".html"), "w", encoding="utf-8").write(page(*p))
 
 # Home page: canonical, Open Graph and structured data once (between markers, so a rerun replaces them), and footer links.
-tags = ("<!-- seo:start (scripts/site.py) -->\n" + head_tags("/", "SHAI Health: food, movement and sleep, read together",
-        re.search(r'<meta name="description" content="(.*?)"', home).group(1)) + "\n" + ld(APP_LD) + "\n" + ld(ORG_LD)
+tags = ("<!-- seo:start (scripts/site.py) -->\n" + head_tags("/", "SHAI Health: snap your plate, know your day",
+        re.search(r'<meta name="description" content="(.*?)"', home).group(1), SHARE_IMG) + "\n" + ld(APP_LD) + "\n" + ld(ORG_LD)
         + "\n<!-- seo:end -->")
 home = re.sub(r"<!-- seo:start.*?<!-- seo:end -->\n?", "", home, flags=re.S)
 home = home.replace('<link rel="icon" href="/img/shai-icon.png">', '<link rel="icon" href="/img/shai-icon.png">\n' + tags, 1)

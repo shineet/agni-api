@@ -3,208 +3,482 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>SHAI Health: food, movement and sleep, read together</title>
-<meta name="description" content="SHAI reads your food, movement, workouts and sleep together, with Aura, a voice companion who knows your day. Meal photos, Apple Watch heart rate zones, snore tracking and weekly insights.">
+<title>SHAI Health: snap your plate, know your day</title>
+<meta name="description" content="Snap a photo of any meal and SHAI estimates calories and macros. It reads your food, movement, sleep, snoring and blood pressure together, with Aura, an AI companion who knows your day. First week of SHAI Pro free.">
+<meta name="theme-color" content="#0a0706">
 <link rel="icon" href="/img/shai-icon.png">
 <!-- seo:start (scripts/site.py) -->
 <link rel="canonical" href="https://shaihealth.app/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="SHAI Health">
-<meta property="og:title" content="SHAI Health: food, movement and sleep, read together">
-<meta property="og:description" content="SHAI reads your food, movement, workouts and sleep together, with Aura, a voice companion who knows your day. Meal photos, Apple Watch heart rate zones, snore tracking and weekly insights.">
+<meta property="og:title" content="SHAI Health: snap your plate, know your day">
+<meta property="og:description" content="Snap a photo of any meal and SHAI estimates calories and macros. It reads your food, movement, sleep, snoring and blood pressure together, with Aura, an AI companion who knows your day. First week of SHAI Pro free.">
 <meta property="og:url" content="https://shaihealth.app/">
-<meta property="og:image" content="https://shaihealth.app/img/shai-icon.png">
-<meta name="twitter:card" content="summary">
+<meta property="og:image" content="https://shaihealth.app/img/shai-share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="apple-itunes-app" content="app-id=6807508071">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "SHAI Health", "applicationCategory": "HealthApplication", "operatingSystem": "iOS 17 or later; watchOS", "description": "SHAI reads your food, movement, workouts and sleep together, with Aura, a voice companion who knows your day.", "url": "https://shaihealth.app", "downloadUrl": "https://apps.apple.com/app/id6807508071", "image": "https://shaihealth.app/img/shai-icon.png", "offers": [{"@type": "Offer", "name": "Free", "price": "0", "priceCurrency": "USD"}, {"@type": "Offer", "name": "SHAI Pro monthly", "price": "9.99", "priceCurrency": "USD"}, {"@type": "Offer", "name": "SHAI Pro yearly", "price": "59.99", "priceCurrency": "USD"}], "featureList": ["Meal photo calorie and macro estimates", "Nutrition label reading, barcode scan, search and voice logging", "Daily food budget from Apple Health", "Apple Watch heart rate zone workouts", "Snore tracking with morning summary", "Aura voice companion"]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "SHAI Health", "applicationCategory": "HealthApplication", "operatingSystem": "iOS 17 or later; watchOS", "description": "SHAI reads your food, movement, workouts, sleep and blood pressure together, with Aura, a voice companion who knows your day.", "url": "https://shaihealth.app", "downloadUrl": "https://apps.apple.com/app/id6807508071", "image": "https://shaihealth.app/img/shai-icon.png", "offers": [{"@type": "Offer", "name": "Free", "price": "0", "priceCurrency": "USD"}, {"@type": "Offer", "name": "SHAI Pro monthly", "price": "9.99", "priceCurrency": "USD"}, {"@type": "Offer", "name": "SHAI Pro yearly", "price": "59.99", "priceCurrency": "USD"}], "featureList": ["Meal photo calorie and macro estimates", "Nutrition label reading, barcode scan, search and voice logging", "Daily food budget from Apple Health", "Apple Watch heart rate zone workouts", "Snore tracking with morning summary", "Blood pressure from Apple Health or a Bluetooth cuff", "Apple Watch walk reminder", "Aura voice companion"]}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Organization", "name": "SHAI Health", "url": "https://shaihealth.app", "logo": "https://shaihealth.app/img/shai-icon.png", "contactPoint": {"@type": "ContactPoint", "contactType": "customer support", "url": "https://shaihealth.app/support"}}</script>
 <!-- seo:end -->
 <style>
-:root{--bg:#0a0706;--card:#15100d;--line:#2a1f19;--text:#f6eee6;--soft:#b9aca0;--o1:#ff7a18;--o2:#ffb02e;--glow:rgba(255,122,24,.18)}
+:root{--bg:#0a0706;--bg2:#100b08;--card:#15100d;--card2:#1b140f;--line:#2a1f19;--text:#f6eee6;--soft:#b9aca0;--dim:#8d8075;--o1:#ff7a18;--o2:#ffb02e;--glow:rgba(255,122,24,.20);--green:#35e88c}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
-body{margin:0;background:var(--bg);color:var(--text);font:17px/1.55 -apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased}
+body{margin:0;background:var(--bg);color:var(--text);font:17px/1.55 -apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
 a{color:var(--o2);text-decoration:none}
-.wrap{max-width:1080px;margin:0 auto;padding:0 max(20px,env(safe-area-inset-left)) 0 max(20px,env(safe-area-inset-right))}
-header{position:sticky;top:0;z-index:5;background:rgba(10,7,6,.82);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+img{display:block}
+.wrap{max-width:1120px;margin:0 auto;padding:0 max(20px,env(safe-area-inset-left)) 0 max(20px,env(safe-area-inset-right))}
+.grad{background:linear-gradient(135deg,var(--o1),var(--o2));-webkit-background-clip:text;background-clip:text;color:transparent}
+
+/* header */
+header{position:sticky;top:0;z-index:20;background:rgba(10,7,6,.80);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-bottom:1px solid var(--line)}
 .bar{display:flex;align-items:center;justify-content:space-between;height:60px}
 .brand{display:flex;align-items:center;gap:10px;color:var(--text);font-weight:800;font-size:22px;letter-spacing:.06em}
 .brand img{width:32px;height:32px;border-radius:8px}
+nav{display:flex;align-items:center}
 nav a{color:var(--soft);margin-left:22px;font-size:15px}
 nav a:hover{color:var(--text)}
-@media (max-width:760px){nav a:not(.cta){display:none}}
-.cta{display:inline-flex;align-items:center;gap:8px;background:linear-gradient(135deg,var(--o1),var(--o2));color:#1a0d03!important;font-weight:700;border-radius:999px;padding:9px 18px}
-.hero{padding:84px 0 56px;text-align:center;position:relative;overflow:hidden}
-.hero:before{content:"";position:absolute;inset:-40% -20% auto;height:520px;background:radial-gradient(closest-side,var(--glow),transparent);pointer-events:none}
-.mark{font-size:clamp(64px,13vw,128px);font-weight:800;letter-spacing:.08em;line-height:1;background:linear-gradient(135deg,var(--o1),var(--o2));-webkit-background-clip:text;background-clip:text;color:transparent;margin:18px 0 10px}
-.hero img.icon{width:96px;height:96px;border-radius:22px;box-shadow:0 18px 60px var(--glow)}
-.tag{font-size:clamp(24px,4vw,36px);font-weight:700;margin:6px 0 14px;text-wrap:balance}
-.lede{max-width:640px;margin:0 auto 28px;color:var(--soft);font-size:19px;text-wrap:pretty}
-.store{display:inline-flex;align-items:center;gap:10px;background:#fff;color:#000!important;border-radius:14px;padding:12px 22px;font-weight:700;font-size:17px}
-.store svg{width:22px;height:22px}
-.fine{color:var(--soft);font-size:14px;margin-top:16px}
-section{padding:64px 0;border-top:1px solid var(--line)}
-.kicker{color:var(--o2);font-weight:700;letter-spacing:.12em;text-transform:uppercase;font-size:13px}
-h2{font-size:clamp(28px,4.4vw,40px);line-height:1.15;margin:8px 0 14px;text-wrap:balance}
-p.sub{color:var(--soft);max-width:680px;margin:0 0 30px}
-.split{display:grid;grid-template-columns:1.1fr .9fr;gap:48px;align-items:center}
+@media (max-width:860px){nav a:not(.cta){display:none}}
+.cta{display:inline-flex;align-items:center;gap:8px;background:linear-gradient(135deg,var(--o1),var(--o2));color:#1a0d03!important;font-weight:700;border-radius:999px;padding:9px 18px;white-space:nowrap}
+
+/* hero */
+.hero{position:relative;padding:64px 0 40px;overflow:hidden}
+.hero:before{content:"";position:absolute;left:50%;top:-180px;width:1100px;height:760px;transform:translateX(-30%);background:radial-gradient(closest-side,rgba(255,122,24,.26),transparent);pointer-events:none}
+.hgrid{position:relative;display:grid;grid-template-columns:1.05fr .95fr;gap:40px;align-items:center}
+@media (max-width:900px){.hgrid{grid-template-columns:1fr;text-align:center}}
+.pill{display:inline-flex;align-items:center;gap:8px;background:#21170f;border:1px solid #4a2f17;color:var(--o2);border-radius:999px;padding:6px 14px;font-size:14px;font-weight:700}
+.pill i{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 10px var(--green)}
+h1{font-size:clamp(40px,6.4vw,72px);line-height:1.02;letter-spacing:-.02em;margin:18px 0 18px;text-wrap:balance}
+.lede{max-width:560px;color:var(--soft);font-size:19.5px;margin:0 0 28px;text-wrap:pretty}
+@media (max-width:900px){.lede{margin-left:auto;margin-right:auto}}
+.store{display:inline-flex;align-items:center;gap:12px;background:#fff;color:#000!important;border-radius:16px;padding:13px 24px;font-weight:700;font-size:18px;box-shadow:0 14px 40px rgba(255,122,24,.25);transition:transform .15s}
+.store:hover{transform:translateY(-2px)}
+.store svg{width:26px;height:26px}
+.store small{display:block;font-size:11.5px;font-weight:600;line-height:1;opacity:.75}
+.store b{display:block;line-height:1.1}
+.trial{margin-top:16px;font-size:15px;color:var(--text)}
+.trial b{color:var(--o2)}
+.fine{color:var(--dim);font-size:14px;margin-top:8px}
+.phones{position:relative;height:600px}
+@media (max-width:900px){.phones{height:520px;width:100%;max-width:440px;margin:10px auto 0}}
+.phones .ph{position:absolute;width:270px;border-radius:36px;overflow:hidden;box-shadow:0 40px 90px rgba(0,0,0,.7),0 0 0 1px #2a1f19;-webkit-mask-image:linear-gradient(#000 82%,transparent);mask-image:linear-gradient(#000 82%,transparent)}
+.phones .a{left:50%;top:0;transform:translateX(-78%) rotate(-4deg);z-index:2}
+.phones .b{left:50%;top:44px;transform:translateX(-8%) rotate(5deg);z-index:1;opacity:.95}
+@media (max-width:900px){.phones .ph{width:230px}}
+.chip{position:absolute;z-index:3;background:rgba(27,20,15,.92);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid #3a2a1e;border-radius:14px;padding:10px 14px;font-size:14px;font-weight:600;box-shadow:0 14px 40px rgba(0,0,0,.5);white-space:nowrap;animation:float 6s ease-in-out infinite}
+.chip span{font-size:18px;margin-right:6px}
+.c1{left:-2%;top:120px}.c2{right:-2%;top:250px;animation-delay:-2s}.c3{left:4%;bottom:90px;animation-delay:-4s}
+@media (max-width:900px){.chip{font-size:13px;padding:8px 11px}.chip span{font-size:15px}.c1{left:auto;right:2%;top:70px}.c2{right:auto;left:0;top:230px}.c3{left:auto;right:2%;bottom:80px}}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+@media (prefers-reduced-motion:reduce){.chip{animation:none}}
+
+/* trust strip */
+.trust{border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:var(--bg2)}
+.trust .wrap{display:flex;flex-wrap:wrap;justify-content:center;gap:10px 34px;padding:18px 20px;color:var(--soft);font-size:15px}
+.trust b{color:var(--text)}
+
+/* sections */
+section{padding:84px 0;position:relative}
+.kicker{color:var(--o2);font-weight:700;letter-spacing:.12em;text-transform:uppercase;font-size:13px;display:flex;align-items:center;gap:10px}
+.new{background:var(--green);color:#062012;border-radius:6px;padding:2px 7px;font-size:11px;letter-spacing:.06em}
+h2{font-size:clamp(30px,4.6vw,48px);line-height:1.08;letter-spacing:-.015em;margin:10px 0 16px;text-wrap:balance}
+p.sub{color:var(--soft);max-width:640px;margin:0 0 30px;font-size:18px;text-wrap:pretty}
+.center{text-align:center}.center p.sub{margin-left:auto;margin-right:auto}.center .kicker{justify-content:center}
+.split{display:grid;grid-template-columns:1.1fr .9fr;gap:56px;align-items:center}
 .split.rev{grid-template-columns:.9fr 1.1fr}
 .split.rev .shot{order:-1}
-@media (max-width:820px){.split,.split.rev{grid-template-columns:1fr}.split.rev .shot{order:0}}
-.shot{justify-self:center}
-.shot img{width:min(300px,78vw);border-radius:34px;border:1px solid var(--line);box-shadow:0 30px 80px rgba(0,0,0,.6),0 0 0 8px #120c09}
-ul.f{list-style:none;margin:0;padding:0;display:grid;gap:14px}
-ul.f li{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px}
-ul.f b{display:block;margin-bottom:2px}
+@media (max-width:860px){.split,.split.rev{grid-template-columns:1fr;gap:36px}.split.rev .shot{order:2}.aura .shot{order:2}}
+.shot{justify-self:center;position:relative}
+.shot:before{content:"";position:absolute;inset:10% -20%;background:radial-gradient(closest-side,var(--glow),transparent);z-index:-1}
+.shot img{width:min(310px,78vw);border-radius:38px;box-shadow:0 40px 90px rgba(0,0,0,.65),0 0 0 1px #2a1f19;-webkit-mask-image:linear-gradient(#000 85%,transparent);mask-image:linear-gradient(#000 85%,transparent)}
+.duo{display:flex;gap:18px;justify-content:center}
+.duo img{width:min(250px,42vw)}
+.duo img:last-child{margin-top:48px}
+ul.f{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+ul.f li{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:15px 18px;display:grid;grid-template-columns:34px 1fr;gap:4px 12px;align-items:start}
+ul.f li>i{font-style:normal;font-size:22px;line-height:1.3;grid-row:span 2}
+ul.f b{display:block}
 ul.f span{color:var(--soft);font-size:15.5px}
-.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
-@media (max-width:860px){.grid{grid-template-columns:1fr 1fr}}
-@media (max-width:560px){.grid{grid-template-columns:1fr}}
-.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px}
-.card h3{margin:6px 0 6px;font-size:18px}
-.card p{margin:0;color:var(--soft);font-size:15.5px}
-.ico{font-size:24px}
-.aura{display:grid;grid-template-columns:auto 1fr;gap:36px;align-items:center}
-@media (max-width:760px){.aura{grid-template-columns:1fr;text-align:center}.aura .face{justify-self:center}}
-.face img{width:200px;height:200px;border-radius:50%;border:3px solid var(--o1);box-shadow:0 0 0 10px rgba(255,122,24,.12),0 20px 70px var(--glow)}
-.say{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
-@media (max-width:760px){.say{justify-content:center}}
-.say span{background:#21170f;border:1px solid #3a2a1e;border-radius:999px;padding:8px 14px;font-size:15px}
-.price{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+ul.f .new{margin-left:6px;vertical-align:2px;color:#062012;font-size:11px;font-weight:800}
+
+/* overview grid */
+.ov{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+@media (max-width:960px){.ov{grid-template-columns:repeat(3,1fr)}}
+@media (max-width:680px){.ov{grid-template-columns:1fr 1fr}}
+.ov a{display:block;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;color:var(--text);transition:border-color .15s,transform .15s;position:relative}
+.ov a:hover{border-color:#5a3410;transform:translateY(-2px)}
+.ov .ico{font-size:28px;line-height:1}
+.ov h3{margin:10px 0 4px;font-size:17px}
+.ov p{margin:0;color:var(--soft);font-size:14.5px;line-height:1.45}
+.ov .new{position:absolute;top:14px;right:14px}
+
+/* zones */
+.zones{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 24px}
+.zones span{border-radius:12px;padding:12px 14px;font-weight:800;color:#fff;min-width:78px;text-align:center;font-size:15px}
+
+/* illustrations */
+.mock{width:min(360px,88vw);background:linear-gradient(180deg,#1d150f,#140f0b);border:1px solid #3a2a1e;border-radius:28px;padding:22px;box-shadow:0 40px 90px rgba(0,0,0,.6)}
+.mock .t{display:flex;justify-content:space-between;align-items:center;color:var(--soft);font-size:14px}
+.mock .t b{color:var(--text);font-size:17px}
+.bp{display:flex;align-items:baseline;gap:8px;margin:16px 0 4px}
+.bp .v{font-size:60px;font-weight:800;letter-spacing:-.02em;line-height:1}
+.bp .u{color:var(--soft);font-size:15px}
+.tagok{display:inline-flex;align-items:center;gap:6px;background:rgba(53,232,140,.12);color:var(--green);border-radius:999px;padding:4px 10px;font-size:13px;font-weight:700}
+.row2{display:flex;justify-content:space-between;color:var(--soft);font-size:14px;margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
+.ask{margin-top:16px;background:#0f0b08;border:1px solid var(--line);border-radius:18px;padding:14px}
+.ask p{margin:0 0 10px;font-size:15px}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btns span{text-align:center;border-radius:12px;padding:10px;font-weight:700;font-size:15px}
+.btns .y{background:linear-gradient(135deg,var(--o1),var(--o2));color:#1a0d03}
+.btns .n{background:#2a1f19;color:var(--text)}
+.cap{color:var(--dim);font-size:12.5px;text-align:center;margin-top:12px}
+.watch{width:210px;height:250px;border-radius:52px;background:#000;border:10px solid #2b2621;box-shadow:0 0 0 2px #3c352e,0 40px 80px rgba(0,0,0,.6);padding:22px 18px;display:flex;flex-direction:column;justify-content:space-between;position:relative}
+.watch:after{content:"";position:absolute;right:-18px;top:62px;width:8px;height:40px;border-radius:4px;background:#3c352e}
+.watch .w1{color:var(--green);font-weight:800;font-size:15px}
+.watch .w2{font-size:20px;font-weight:700;line-height:1.2}
+.watch .w3{color:var(--soft);font-size:13px}
+.watch .wb{background:var(--green);color:#062012;text-align:center;border-radius:999px;padding:9px;font-weight:800;font-size:15px}
+.wpair{display:flex;gap:28px;align-items:center;justify-content:center;flex-wrap:wrap}
+.wz{width:210px;height:250px;border-radius:52px;border:10px solid #2b2621;box-shadow:0 0 0 2px #3c352e,0 40px 80px rgba(0,0,0,.6);background:#ff7a1a;color:#1a0d03;padding:24px 20px;display:flex;flex-direction:column;justify-content:space-between}
+.wz .z{font-weight:900;font-size:16px}
+.wz .bpm{font-size:56px;font-weight:900;line-height:1}
+.wz .bpm small{font-size:18px}
+.wz .s{font-weight:700;font-size:14px}
+
+/* aura */
+.aura{display:grid;grid-template-columns:.9fr 1.1fr;gap:56px;align-items:center}
+@media (max-width:860px){.aura{grid-template-columns:1fr}}
+.say{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0 22px}
+.say span{background:#21170f;border:1px solid #3a2a1e;border-radius:999px;padding:9px 15px;font-size:15px}
+.say span.n{border-color:#1f5f3c;background:#0f1f16}
+.note{font-size:13px;color:var(--dim);margin-top:18px}
+
+/* gallery */
+.gal{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding:6px max(20px,calc((100vw - 1120px)/2 + 20px)) 24px;scrollbar-width:none}
+.gal::-webkit-scrollbar{display:none}
+.gal img{flex:0 0 auto;width:236px;border-radius:24px;scroll-snap-align:center;border:1px solid var(--line);box-shadow:0 20px 50px rgba(0,0,0,.5)}
+.galnav{display:flex;justify-content:center;gap:10px;margin-top:4px}
+.galnav button{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--text);font-size:20px;cursor:pointer}
+
+/* steps */
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;counter-reset:s}
+@media (max-width:760px){.steps{grid-template-columns:1fr}}
+.steps div{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:22px;counter-increment:s}
+.steps div:before{content:counter(s);display:inline-grid;place-items:center;width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,var(--o1),var(--o2));color:#1a0d03;font-weight:900;margin-bottom:12px}
+.steps h3{margin:0 0 6px;font-size:18px}
+.steps p{margin:0;color:var(--soft);font-size:15.5px}
+
+/* pricing */
+.price{display:grid;grid-template-columns:1fr 1fr;gap:18px;max-width:900px;margin:0 auto}
 @media (max-width:720px){.price{grid-template-columns:1fr}}
-.plan{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:26px}
-.plan.pro{border-color:#5a3410;background:linear-gradient(180deg,#1d120a,var(--card))}
+.plan{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:28px;position:relative}
+.plan.pro{border-color:#7a4614;background:linear-gradient(180deg,#24150a,var(--card));box-shadow:0 30px 80px rgba(255,122,24,.10)}
+.plan .badge{position:absolute;top:-13px;left:28px;background:linear-gradient(135deg,var(--o1),var(--o2));color:#1a0d03;font-weight:800;font-size:13px;border-radius:999px;padding:5px 12px}
 .plan h3{margin:0 0 4px;font-size:22px}
-.amt{font-size:30px;font-weight:800;margin:6px 0 2px}
+.amt{font-size:34px;font-weight:800;margin:6px 0 2px}
 .amt small{font-size:16px;color:var(--soft);font-weight:600}
-.plan ul{margin:14px 0 0;padding-left:20px;color:var(--soft)}
-.plan li{margin:6px 0}
-.priv{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
-@media (max-width:640px){.priv{grid-template-columns:1fr}}
-.priv div{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px;color:var(--soft);font-size:15.5px}
-.priv b{color:var(--text)}
+.plan ul{margin:16px 0 0;padding:0;list-style:none}
+.plan li{margin:9px 0;color:var(--soft);padding-left:28px;position:relative}
+.plan li:before{content:"\2713";position:absolute;left:0;color:var(--o2);font-weight:900}
+.plan.pro li:first-child{color:var(--text);font-weight:600}
+
+/* privacy */
+.priv{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+@media (max-width:860px){.priv{grid-template-columns:1fr 1fr}}
+@media (max-width:560px){.priv{grid-template-columns:1fr}}
+.priv div{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;color:var(--soft);font-size:15.5px}
+.priv b{color:var(--text);display:block;margin-bottom:4px}
+.priv i{font-style:normal;font-size:22px;display:block;margin-bottom:8px}
+
+/* faq */
+.faq{max-width:800px;margin:0 auto}
+.faq details{border-bottom:1px solid var(--line);padding:18px 4px}
+.faq summary{cursor:pointer;font-weight:700;font-size:18px;list-style:none;display:flex;justify-content:space-between;gap:16px}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary:after{content:"+";color:var(--o2);font-size:24px;line-height:1}
+.faq details[open] summary:after{content:"\2212"}
+.faq p{color:var(--soft);margin:10px 0 0}
+
+/* final cta */
+.final{text-align:center;padding:96px 0;background:radial-gradient(600px 300px at 50% 0,rgba(255,122,24,.22),transparent)}
+.final img{width:88px;height:88px;border-radius:20px;margin:0 auto 18px;box-shadow:0 18px 60px var(--glow)}
+
+/* sticky mobile cta */
+.mcta{position:fixed;left:0;right:0;bottom:0;z-index:30;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:rgba(10,7,6,.92);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);display:none;align-items:center;gap:12px;transform:translateY(110%);transition:transform .25s}
+.mcta.on{transform:none}
+.mcta img{width:40px;height:40px;border-radius:10px}
+.mcta div{flex:1;line-height:1.25}
+.mcta b{display:block;font-size:15px}
+.mcta span{color:var(--soft);font-size:12.5px}
+@media (max-width:760px){.mcta{display:flex}body.home{padding-bottom:76px}}
+
 footer{border-top:1px solid var(--line);padding:36px 0 calc(36px + env(safe-area-inset-bottom));color:var(--soft);font-size:14px}
 footer .row{display:flex;flex-wrap:wrap;gap:18px;justify-content:space-between;align-items:center}
 footer a{color:var(--soft)} footer a:hover{color:var(--text)}
-.note{font-size:13px;color:#8d8075;margin-top:22px}
-.zones{display:flex;flex-wrap:wrap;gap:10px;margin:6px 0 22px}.zones span{border-radius:14px;padding:16px 18px;font-weight:800;color:#fff;min-width:96px;text-align:center}
 </style>
 </head>
-<body>
+<body class="home">
 <header><div class="wrap bar">
   <a class="brand" href="#top" aria-label="SHAI"><img src="/img/shai-icon.png" alt=""><span aria-hidden="true">SH&#923;I</span></a>
-  <nav><a href="#food">Food</a><a href="#watch">Workouts</a><a href="#sleep">Sleep</a><a href="#aura">Aura</a><a href="#privacy">Privacy</a><a class="cta" href="https://apps.apple.com/app/id6807508071">Get SHAI</a></nav>
+  <nav><a href="#food">Food</a><a href="#bp">Blood pressure</a><a href="#watch">Watch</a><a href="#sleep">Sleep</a><a href="#aura">Aura</a><a href="#pricing">Pricing</a><a class="cta" href="https://apps.apple.com/app/id6807508071">Get SHAI</a></nav>
 </div></header>
 
 <main id="top">
-<div class="hero"><div class="wrap">
-  <img class="icon" src="/img/shai-icon.png" alt="">
-  <div class="mark" role="img" aria-label="SHAI">SH&#923;I</div>
-  <div class="tag">Food, movement and sleep, read together.</div>
-  <p class="lede">Photograph what you actually eat. SHAI brings your meals, steps, workouts, sleep and snoring into one picture of today, and Aura, your voice companion, tells you the one thing worth doing next.</p>
-  <a class="store" href="https://apps.apple.com/app/id6807508071"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M16.4 12.6c0-2.4 2-3.6 2.1-3.7-1.2-1.7-3-1.9-3.6-1.9-1.5-.2-3 .9-3.8.9-.8 0-2-.9-3.3-.9-1.7 0-3.3 1-4.1 2.5-1.8 3.1-.5 7.6 1.2 10.1.9 1.2 1.9 2.6 3.2 2.5 1.3-.1 1.8-.8 3.3-.8 1.6 0 2 .8 3.4.8 1.4 0 2.3-1.2 3.1-2.5 1-1.4 1.4-2.8 1.4-2.9-.1 0-2.9-1.1-2.9-4.1zM13.9 5.4c.7-.9 1.2-2 1-3.2-1 0-2.3.7-3 1.6-.7.8-1.2 2-1.1 3.1 1.2.1 2.3-.6 3.1-1.5z"/></svg>Download on the App Store</a>
-  <div class="fine">Free to start &middot; SHAI Pro with a one-week free trial &middot; iPhone and Apple Watch &middot; iOS 17 or later</div>
-  <div class="fine">No ads &middot; No SHAI account &middot; Meal photos never stored on our servers</div>
+<div class="hero"><div class="wrap hgrid">
+  <div>
+    <span class="pill"><i></i>First week of SHAI Pro free</span>
+    <h1>Snap your plate.<br><span class="grad">Know your day.</span></h1>
+    <p class="lede">Calories and macros from a photo. Sleep and snoring from your bedside. Workouts on your Apple Watch, blood pressure from your cuff. SHAI reads it all together, and Aura, your AI companion, suggests one next step.</p>
+    <a class="store" href="https://apps.apple.com/app/id6807508071"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M16.4 12.6c0-2.4 2-3.6 2.1-3.7-1.2-1.7-3-1.9-3.6-1.9-1.5-.2-3 .9-3.8.9-.8 0-2-.9-3.3-.9-1.7 0-3.3 1-4.1 2.5-1.8 3.1-.5 7.6 1.2 10.1.9 1.2 1.9 2.6 3.2 2.5 1.3-.1 1.8-.8 3.3-.8 1.6 0 2 .8 3.4.8 1.4 0 2.3-1.2 3.1-2.5 1-1.4 1.4-2.8 1.4-2.9-.1 0-2.9-1.1-2.9-4.1zM13.9 5.4c.7-.9 1.2-2 1-3.2-1 0-2.3.7-3 1.6-.7.8-1.2 2-1.1 3.1 1.2.1 2.3-.6 3.1-1.5z"/></svg><span><small>Download on the</small><b>App Store</b></span></a>
+    <div class="trial">Everything in Pro free for 7 days. <b>No card, no subscription needed.</b></div>
+    <div class="fine">Free to download &middot; iPhone and Apple Watch &middot; iOS 17 or later</div>
+  </div>
+  <div class="phones" aria-hidden="true">
+    <img class="ph a" src="/img/shots/01-today-p.jpg" alt="">
+    <img class="ph b" src="/img/shots/07-aura-day-p.jpg" alt="">
+    <div class="chip c1"><span>&#128248;</span>Photo to calories and macros</div>
+    <div class="chip c2"><span>&#128564;</span>Snoring, hour by hour</div>
+    <div class="chip c3"><span>&#10084;&#65039;</span>Blood pressure, on Today</div>
+  </div>
 </div></div>
 
-<section id="food"><div class="wrap split">
+<div class="trust"><div class="wrap">
+  <span><b>52</b> cuisines</span><span><b>No</b> ads</span><span><b>No</b> account or sign-in</span><span>Meal photos <b>never stored</b></span><span>Patent pending</span>
+</div></div>
+
+<section id="all"><div class="wrap">
+  <div class="center">
+    <div class="kicker">Everything in one app</div>
+    <h2>Food, movement, sleep and heart, <span class="grad">read together.</span></h2>
+    <p class="sub">Most apps track one thing. SHAI connects them, so you see why today feels the way it does.</p>
+  </div>
+  <div class="ov">
+    <a href="#food"><div class="ico">&#128248;</div><h3>Meal photos</h3><p>Calories, protein, carbs and fat from a picture of your plate.</p></a>
+    <a href="#food"><span class="new">NEW</span><div class="ico">&#127991;&#65039;</div><h3>Packets and labels</h3><p>Reads the printed nutrition panel, in any language.</p></a>
+    <a href="#day"><div class="ico">&#127858;</div><h3>Your own budget</h3><p>Built from your Apple Health history, with workout days counted.</p></a>
+    <a href="#day"><div class="ico">&#10024;</div><h3>One next step</h3><p>Not ten charts. One useful thing to do now.</p></a>
+    <a href="#bp"><span class="new">NEW</span><div class="ico">&#10084;&#65039;</div><h3>Blood pressure</h3><p>From Apple Health or a Bluetooth cuff, right on Today.</p></a>
+    <a href="#watch"><div class="ico">&#8986;</div><h3>Heart rate zones</h3><p>Apple Watch workouts that glow in your zone colour.</p></a>
+    <a href="#watch"><span class="new">NEW</span><div class="ico">&#128694;</div><h3>Walk reminder</h3><p>A nudge on your Watch after a still hour.</p></a>
+    <a href="#sleep"><div class="ico">&#128564;</div><h3>Snoring and sleep</h3><p>Hear what happened last night, hour by hour.</p></a>
+    <a href="#aura"><div class="ico">&#128172;</div><h3>Aura</h3><p>Talk or type. She knows your day and logs meals for you.</p></a>
+    <a href="#aura"><span class="new">NEW</span><div class="ico">&#127869;&#65039;</div><h3>Eat out smarter</h3><p>Ask Aura what to eat out and see places nearby.</p></a>
+    <a href="#day"><div class="ico">&#128154;</div><h3>Recovery</h3><p>Know if today is a training day or a rest day.</p></a>
+    <a href="#day"><div class="ico">&#128167;</div><h3>Water, weight, mood</h3><p>One tap each, and a history by day, week or month.</p></a>
+  </div>
+</div></section>
+
+<section id="food" style="background:var(--bg2)"><div class="wrap split">
   <div>
     <div class="kicker">Food</div>
-    <h2>Log a meal the way you ate it.</h2>
-    <p class="sub">Built for real home cooking, from tacos and ramen to jollof rice, pierogi, pad thai and dosa: 52 cuisines.</p>
+    <h2>Log a meal the way <span class="grad">you ate it.</span></h2>
+    <p class="sub">From pasta and pad thai to sushi, tacos and dal: SHAI knows 52 cuisines, including the home cooking other trackers miss.</p>
     <ul class="f">
-      <li><b>From a photo</b><span>Calories and macros estimated from your plate, then you check the portions.</span></li>
-      <li><b>Every other way, too</b><span>Read a nutrition label, scan a barcode, search, say it out loud, or repeat a past meal.</span></li>
-      <li><b>Familiar portions</b><span>Bowls, cups, pieces and ladles, not grams you have to guess.</span></li>
-      <li><b>Honest about estimates</b><span>The whole dish and its ingredients are read separately, and SHAI shows where they differ instead of hiding it.</span></li>
-      <li><b>When you really ate</b><span>A photo keeps its own time, so a late log still lands at lunch.</span></li>
+      <li><i>&#128248;</i><b>Snap your plate</b><span>Calories and macros estimated from a photo. SHAI shows its assumptions, like portion size, so you can fix what matters.</span></li>
+      <li><i>&#127991;&#65039;</i><b>Packets and labels <span class="new">NEW</span></b><span>Photograph a packet and SHAI reads the printed name, weight and nutrition first, in any language. Front, back and panel make one entry.</span></li>
+      <li><i>&#127908;</i><b>Or just say it</b><span>Scan a barcode, search, repeat a past meal, or tell Aura "two eggs and toast".</span></li>
+      <li><i>&#129379;</i><b>Portions you know</b><span>Bowls, cups, pieces and ladles, not grams you have to guess.</span></li>
     </ul>
   </div>
-  <div class="shot"><img src="/img/shai-week.jpg" alt="SHAI History, Week: usual breakfast, lunch and dinner times, and how often dinner was close to sleep"></div>
+  <div class="shot"><img src="/img/shots/02-log-p.jpg" alt="SHAI Log food menu: take a photo, find a food, repeat a past meal, say a food, type it in" loading="lazy"></div>
 </div></section>
 
-<section id="day"><div class="wrap">
-  <div class="kicker">Your day</div>
-  <h2>A budget built from your own days.</h2>
-  <p class="sub">SHAI reads your recent weeks from Apple Health and forecasts today from them, with workout days and regular days budgeted separately.</p>
-  <div class="grid">
-    <div class="card"><div class="ico">&#127858;</div><h3>Food left today</h3><p>A jar that empties as you eat, so where you stand is clear at a glance.</p></div>
-    <div class="card"><div class="ico">&#9968;&#65039;</div><h3>Movement as a climb</h3><p>Steps and activity drawn as a mountain you climb through the day.</p></div>
-    <div class="card"><div class="ico">&#10024;</div><h3>One next step</h3><p>Not a wall of numbers: one useful thing to do now, from everything SHAI sees.</p></div>
-    <div class="card"><div class="ico">&#128154;</div><h3>Recovery</h3><p>How rested your body looks, from heart rate, sleep and recent training.</p></div>
-    <div class="card"><div class="ico">&#128167;</div><h3>Water, weight, mood</h3><p>A tap for a glass of water, your weight, and a quick check-in on how you feel.</p></div>
-    <div class="card"><div class="ico">&#128269;</div><h3>See the reasoning</h3><p>A diagnostics screen shows exactly which Health readings produced your number.</p></div>
+<section id="day"><div class="wrap split rev">
+  <div class="shot"><img src="/img/shots/01-today-p.jpg" alt="SHAI Today: food budget jar, movement mountain, and For you now" loading="lazy"></div>
+  <div>
+    <div class="kicker">Your day</div>
+    <h2>Your whole day, <span class="grad">one picture.</span></h2>
+    <p class="sub">SHAI reads your recent weeks from Apple Health and sets today's budget from your real life, not a generic formula.</p>
+    <ul class="f">
+      <li><i>&#127858;</i><b>A jar that empties as you eat</b><span>Where you stand on food, clear at a glance. Workout days get a bigger budget.</span></li>
+      <li><i>&#9968;&#65039;</i><b>Movement as a climb</b><span>Steps and activity drawn as a mountain you climb through the day.</span></li>
+      <li><i>&#10024;</i><b>One next step</b><span>"Make protein part of dinner." One useful suggestion from everything SHAI sees. (SHAI Pro)</span></li>
+      <li><i>&#128154;</i><b>Recovery</b><span>How rested your body looks from heart rate, sleep and training, with notes after every workout. (SHAI Pro)</span></li>
+    </ul>
   </div>
 </div></section>
 
-<section id="watch"><div class="wrap">
-  <div class="kicker">Apple Watch</div>
-  <h2>Your heart rate zone, at a glance.</h2>
-  <div class="zones" aria-hidden="true"><span style="background:#9ec1e0;color:#0b1420">Zone 1</span><span style="background:#2d8cff">Zone 2</span><span style="background:#35e88c;color:#062012">Zone 3</span><span style="background:#ff7a1a;color:#1a0d03">Zone 4</span><span style="background:#f5252b">Zone 5</span></div>
-  <p class="sub">Record workouts on Apple Watch and the whole screen takes the colour of your heart rate zone, so effort reads from across the room. Splits, timers and strength sessions are there too, and every workout feeds today's food budget.</p>
+<section id="bp" style="background:var(--bg2)"><div class="wrap split">
+  <div>
+    <div class="kicker">Blood pressure <span class="new">NEW</span></div>
+    <h2>Your blood pressure, <span class="grad">next to your day.</span></h2>
+    <p class="sub">See your readings beside what you ate, how you slept and how much you moved, so the numbers finally have context.</p>
+    <ul class="f">
+      <li><i>&#127822;</i><b>From Apple Health</b><span>Any monitor that saves to Apple Health shows up in SHAI.</span></li>
+      <li><i>&#128246;</i><b>Or straight from a Bluetooth cuff</b><span>Pair a standard Bluetooth blood pressure cuff once and readings land on Today.</span></li>
+      <li><i>&#128101;</i><b>Shared cuff? No mix-ups</b><span>When a household shares one cuff, SHAI asks "Mine or Not mine" and keeps each reading where it belongs.</span></li>
+      <li><i>&#128172;</i><b>Ask Aura about it</b><span>"How has my blood pressure been this week?"</span></li>
+    </ul>
+  </div>
+  <div class="shot">
+    <div class="mock" role="img" aria-label="Illustration of a blood pressure reading in SHAI">
+      <div class="t"><b>Blood pressure</b><span>Today, 8:12 AM</span></div>
+      <div class="bp"><span class="v">118/76</span><span class="u">mmHg</span></div>
+      <span class="tagok">&#9679; Normal range</span>
+      <div class="row2"><span>Pulse 64 bpm</span><span>Bluetooth cuff</span></div>
+      <div class="ask"><p>New reading from the shared cuff. Whose is it?</p><div class="btns"><span class="y">Mine</span><span class="n">Not mine</span></div></div>
+    </div>
+    <div class="cap">Illustration. SHAI shows readings, it does not diagnose.</div>
+  </div>
 </div></section>
 
-<section id="sleep"><div class="wrap split rev">
-  <div class="shot"><img src="/img/shai-sleep.jpg" alt="SHAI Sleep tab: Start the night, last night's sleep and the snoring morning summary"></div>
+<section id="watch"><div class="wrap split rev">
+  <div class="shot">
+    <div class="wpair" aria-hidden="true">
+      <div class="wz"><div class="z">ZONE 4 &middot; THRESHOLD</div><div class="bpm">161<small> bpm</small></div><div class="s">Run &middot; 3.12 mi &middot; 9:11 /mi</div></div>
+      <div class="watch"><div class="w1">SHAI</div><div class="w2">Time for a short walk?</div><div class="w3">Under 250 steps this hour</div><div class="wb">Start 5 min walk</div></div>
+    </div>
+  </div>
+  <div>
+    <div class="kicker">Apple Watch</div>
+    <h2>Train by <span class="grad">heart rate zone.</span></h2>
+    <div class="zones" aria-hidden="true"><span style="background:#9ec1e0;color:#0b1420">Zone 1</span><span style="background:#2d8cff">Zone 2</span><span style="background:#35e88c;color:#062012">Zone 3</span><span style="background:#ff7a1a;color:#1a0d03">Zone 4</span><span style="background:#f5252b">Zone 5</span></div>
+    <ul class="f">
+      <li><i>&#127939;</i><b>The whole screen is your zone</b><span>Record a workout and the Watch takes the colour of your heart rate zone, so effort reads at a glance.</span></li>
+      <li><i>&#128200;</i><b>A summary worth reading</b><span>Splits, pace and time in each zone, and every workout feeds today's food budget.</span></li>
+      <li><i>&#128694;</i><b>Walk reminder <span class="new">NEW</span></b><span>Under 250 steps in an hour between 9 AM and 8 PM? One tap starts a 5 minute walk.</span></li>
+    </ul>
+  </div>
+</div></section>
+
+<section id="sleep" style="background:var(--bg2)"><div class="wrap split">
   <div>
     <div class="kicker">Sleep and snoring</div>
-    <h2>Know how you slept, and how you snored.</h2>
-    <p class="sub">Leave your iPhone charging by the bed and tap Start the night. In the morning, SHAI shows what it heard.</p>
+    <h2>Know how you slept, <span class="grad">and how you snored.</span></h2>
+    <p class="sub">Leave your iPhone charging by the bed and tap Start the night. In the morning, SHAI shows what it heard. Included free.</p>
     <ul class="f">
-      <li><b>Morning summary</b><span>Usable recording time, snore-like minutes per hour, and when in the night they happened.</span></li>
-      <li><b>Review the sounds</b><span>Play short clips, delete them, or mark a sound as a partner, a pet or background noise.</span></li>
-      <li><b>Two phones, one bed</b><span>When both of you use SHAI, it can tell whose snoring was whose.</span></li>
-      <li><b>Snoring this week</b><span>Trends across nights, a "someone noticed" check, and a short summary you can share.</span></li>
-      <li><b>Dinner and sleep</b><span>How often dinner was close to bedtime, and your usual meal times, week by week.</span></li>
+      <li><i>&#127749;</i><b>Morning summary</b><span>Snore-like minutes per hour, and when in the night they happened.</span></li>
+      <li><i>&#127911;</i><b>Hear what woke you</b><span>Play short clips, and mark a sound as a partner, a pet or background noise.</span></li>
+      <li><i>&#128145;</i><b>Two phones, one bed</b><span>When you both use SHAI, it can tell whose snoring was whose.</span></li>
+      <li><i>&#127869;&#65039;</i><b>Dinner and sleep</b><span>How often dinner was close to bedtime, and your trends week by week.</span></li>
     </ul>
   </div>
+  <div class="shot duo"><img src="/img/shots/05-sleep-p.jpg" alt="SHAI Sleep: morning summary with snore-like sounds per hour" loading="lazy"><img src="/img/shots/06-snore-review-p.jpg" alt="SHAI: review the night's sounds and mark who snored" loading="lazy"></div>
 </div></section>
 
 <section id="aura"><div class="wrap aura">
-  <div class="face"><img src="/img/aura.jpg" alt="Aura"></div>
+  <div class="shot"><img src="/img/shots/07-aura-day-p.jpg" alt="Aura answering what did I eat today" loading="lazy"></div>
   <div>
-    <div class="kicker">Aura</div>
-    <h2>A companion who knows your day.</h2>
-    <p class="sub" style="margin-bottom:10px">Talk to Aura or type. She answers from today's food, movement, sleep and recovery, logs a meal when you say what you ate, and opens the screen you need. Say "Hey Aura" from any screen while SHAI is open. For general questions like the weather or the news she can search the web, and she asks you the first time.</p>
-    <div class="say"><span>"What should I have for dinner?"</span><span>"Log two eggs and toast"</span><span>"How did I sleep?"</span><span>"How much protein is left?"</span><span>"What's the weather today?"</span></div>
-    <p class="note">Aura is an AI assistant, not a clinician. She never diagnoses or advises on medicines; for that, ask your doctor or pharmacist.</p>
+    <div class="kicker">Aura, your AI companion</div>
+    <h2>Ask about your day. <span class="grad">She already knows it.</span></h2>
+    <p class="sub">Talk or type. Aura answers from your meals, water, weight, workouts, sleep and, only if you allow it, Apple Health. Say what you ate and she offers to log it; nothing is added until you tap Log.</p>
+    <div class="say">
+      <span>"How much protein is left?"</span><span>"How did I sleep?"</span><span>"Log two eggs and toast"</span>
+      <span class="n">&#127869;&#65039; "What should I eat out tonight?"</span><span class="n">&#128247; "What's in this?"</span><span class="n">"How do I pair my cuff?"</span><span>"Tell me a joke"</span>
+    </div>
+    <ul class="f">
+      <li><i>&#127908;</i><b>"Hey Aura"</b><span>Hands free from any screen while SHAI is open.</span></li>
+      <li><i>&#127869;&#65039;</i><b>Eating out <span class="new">NEW</span></b><span>Ask what to eat out and see places nearby that fit what is left of your day.</span></li>
+      <li><i>&#128247;</i><b>Photos and how-tos <span class="new">NEW</span></b><span>Attach a photo to a question, and get how-to answers that open the right screen.</span></li>
+    </ul>
+    <p class="note">Aura is an AI assistant, not a clinician. She never diagnoses or advises on medicines.</p>
   </div>
 </div></section>
 
-<section id="pricing"><div class="wrap">
-  <div class="kicker">Pricing</div>
-  <h2>Free tracks your day. Pro reads your day.</h2>
+<section id="shots" style="background:var(--bg2);padding-bottom:60px">
+  <div class="wrap center">
+    <div class="kicker">Take a look</div>
+    <h2>See SHAI <span class="grad">in action.</span></h2>
+  </div>
+  <div class="gal" id="gal">
+    <img src="/img/shots/01-today.jpg" alt="Your whole day, one picture" loading="lazy">
+    <img src="/img/shots/02-log.jpg" alt="Log a meal from a photo" loading="lazy">
+    <img src="/img/shots/03-mood.jpg" alt="How was today? One tap" loading="lazy">
+    <img src="/img/shots/04-history.jpg" alt="When you really eat" loading="lazy">
+    <img src="/img/shots/05-sleep.jpg" alt="Know how you snored" loading="lazy">
+    <img src="/img/shots/06-snore-review.jpg" alt="Hear what woke you" loading="lazy">
+    <img src="/img/shots/07-aura-day.jpg" alt="Aura knows your day" loading="lazy">
+    <img src="/img/shots/08-aura-joke.jpg" alt="Ask her anything" loading="lazy">
+    <img src="/img/shots/09-setup.jpg" alt="Set up in minutes" loading="lazy">
+    <img src="/img/shots/10-workout.jpg" alt="Train by heart rate zone" loading="lazy">
+  </div>
+  <div class="galnav"><button type="button" aria-label="Previous" onclick="gal(-1)">&#8249;</button><button type="button" aria-label="Next" onclick="gal(1)">&#8250;</button></div>
+</section>
+
+<section id="how"><div class="wrap">
+  <div class="center">
+    <div class="kicker">Get going</div>
+    <h2>Set up in <span class="grad">minutes.</span></h2>
+  </div>
+  <div class="steps">
+    <div><h3>Download SHAI</h3><p>Free on the App Store. No account, no sign-in, no email.</p></div>
+    <div><h3>Connect Apple Health</h3><p>SHAI reads your recent weeks and builds a budget from your real life.</p></div>
+    <div><h3>Snap your next meal</h3><p>Then ask Aura how your day is going. Pro is free for your first 7 days.</p></div>
+  </div>
+</div></section>
+
+<section id="pricing" style="background:var(--bg2)"><div class="wrap">
+  <div class="center">
+    <div class="kicker">Pricing</div>
+    <h2>Free tracks your day. <span class="grad">Pro reads it.</span></h2>
+    <p class="sub">Start with everything in SHAI Pro, free for 7 days. No card and no subscription needed.</p>
+  </div>
   <div class="price">
     <div class="plan">
       <h3>Free</h3><div class="amt">$0</div>
-      <ul><li>Manual logging, quick add, food search and barcode</li><li>Calories and macros</li><li>Apple Health, weight and goals</li><li>History and the Apple Watch basics</li></ul>
+      <ul><li>Log by hand, search foods, scan barcodes, quick add</li><li>Calories, macros and your daily budget</li><li>Snoring nights with the morning summary</li><li>Blood pressure, weight, water and goals</li><li>Apple Watch workouts and history</li></ul>
     </div>
     <div class="plan pro">
-      <h3>SHAI Pro</h3><div class="amt">$9.99 <small>a month</small></div><div class="fine" style="margin-top:0">or $59.99 a year &middot; one-week free trial</div>
-      <ul><li>Meal photo, nutrition label and AI food analysis</li><li>Food, movement, sleep and recovery read together</li><li>One personalized next step, every day</li><li>More conversations with Aura</li></ul>
+      <span class="badge">First 7 days free</span>
+      <h3>SHAI Pro</h3><div class="amt">$9.99 <small>a month</small></div><div class="fine" style="margin-top:0">or $59.99 a year, about $5 a month</div>
+      <ul><li>Everything in Free, plus:</li><li>100 meal photo or label analyses a month</li><li>60 AI food searches a month</li><li>One personalized next step, every day</li><li>Recovery, training notes after each workout</li></ul>
     </div>
   </div>
-  <p class="note">Prices in US dollars; your App Store shows the price where you live. Subscriptions renew until cancelled in your Apple ID settings.</p>
+  <p class="note center">Prices in US dollars; the App Store shows the price where you live. Subscriptions renew until cancelled in your Apple Account settings.</p>
 </div></section>
 
 <section id="privacy"><div class="wrap">
-  <div class="kicker">Privacy</div>
-  <h2>Your day stays yours.</h2>
-  <div class="priv">
-    <div><b>No ads, no account.</b> Nothing is sold, nothing tracks you across other apps, and there is no SHAI login.</div>
-    <div><b>Your food diary stays on your iPhone.</b> Every meal, weight and workout is kept on the phone; the diary as a whole is never uploaded.</div>
-    <div><b>Meal photos are analysed, not kept.</b> They pass through our server for analysis and are never stored there.</div>
-    <div><b>Snore recordings stay on your iPhone.</b> Clips are kept only as long as you choose.</div>
-    <div><b>Your Health data is your choice.</b> Keep it private from Aura with one tap; she then works from your food log alone.</div>
-    <div><b>Aura sees a summary, not your diary.</b> Only what a question needs is sent to answer it, and general web questions send only their words.</div>
+  <div class="center">
+    <div class="kicker">Privacy</div>
+    <h2>Your day <span class="grad">stays yours.</span></h2>
   </div>
-  <p class="note">The full details are in the <a href="/privacy">privacy policy</a>.</p>
+  <div class="priv">
+    <div><i>&#128683;</i><b>No ads, no account</b>Nothing is sold and there is no SHAI login.</div>
+    <div><i>&#128241;</i><b>Your diary stays on your iPhone</b>Meals, weight, workouts and Health data are kept on the phone.</div>
+    <div><i>&#128248;</i><b>Photos analysed, not kept</b>They pass through our server for analysis and are never stored there.</div>
+    <div><i>&#127908;</i><b>Snore clips stay on your iPhone</b>Kept only as long as you choose.</div>
+    <div><i>&#10084;&#65039;</i><b>Health data is your choice</b>Keep it private from Aura with one tap.</div>
+    <div><i>&#128172;</i><b>Aura sees a summary</b>Only what a question needs is sent to answer it.</div>
+  </div>
+  <p class="note center">The full details are in the <a href="/privacy">privacy policy</a>.</p>
 </div></section>
+
+<section id="faq" style="background:var(--bg2)"><div class="wrap">
+  <div class="center"><div class="kicker">Questions</div><h2>Good to know</h2></div>
+  <div class="faq">
+    <details><summary>Is SHAI on Android?</summary><p>Not yet. SHAI is for iPhone (iOS 17 or later), with a companion app for Apple Watch.</p></details>
+    <details><summary>Do I need an Apple Watch?</summary><p>No. Meal photos, your budget, sleep and snoring, blood pressure and Aura all work on iPhone alone. The Watch adds zone workouts and the walk reminder.</p></details>
+    <details><summary>How does the free week work?</summary><p>Open SHAI and you get everything in SHAI Pro for 7 days, with nothing to buy and no card. After that you can stay on Free or choose Pro monthly or yearly.</p></details>
+    <details><summary>Which blood pressure monitors work?</summary><p>Any monitor whose app saves readings to Apple Health, or a cuff that uses the standard Bluetooth blood pressure service, paired in SHAI's settings.</p></details>
+    <details><summary>How accurate are the photo estimates?</summary><p>They are estimates, and SHAI shows its assumptions, such as portion size, so you can correct them. Packets are read from their printed nutrition panel first.</p></details>
+    <details><summary>Is SHAI medical advice?</summary><p>No. SHAI and Aura give estimates and context, not a diagnosis. For medical questions, ask your doctor or pharmacist.</p></details>
+  </div>
+  <p class="note center">More answers in the <a href="/faq">full FAQ</a> or at <a href="mailto:support@shaihealth.app">support@shaihealth.app</a>.</p>
+</div></section>
+
+<div class="final"><div class="wrap">
+  <img src="/img/shai-icon.png" alt="">
+  <h2>Start with your <span class="grad">next meal.</span></h2>
+  <p class="sub" style="margin:0 auto 26px">SHAI Pro free for your first 7 days. No card needed.</p>
+  <a class="store" href="https://apps.apple.com/app/id6807508071"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M16.4 12.6c0-2.4 2-3.6 2.1-3.7-1.2-1.7-3-1.9-3.6-1.9-1.5-.2-3 .9-3.8.9-.8 0-2-.9-3.3-.9-1.7 0-3.3 1-4.1 2.5-1.8 3.1-.5 7.6 1.2 10.1.9 1.2 1.9 2.6 3.2 2.5 1.3-.1 1.8-.8 3.3-.8 1.6 0 2 .8 3.4.8 1.4 0 2.3-1.2 3.1-2.5 1-1.4 1.4-2.8 1.4-2.9-.1 0-2.9-1.1-2.9-4.1zM13.9 5.4c.7-.9 1.2-2 1-3.2-1 0-2.3.7-3 1.6-.7.8-1.2 2-1.1 3.1 1.2.1 2.3-.6 3.1-1.5z"/></svg><span><small>Download on the</small><b>App Store</b></span></a>
+</div></div>
 </main>
+
+<div class="mcta" id="mcta"><img src="/img/shai-icon.png" alt=""><div><b>SHAI</b><span>Pro free for 7 days, no card</span></div><a class="cta" href="https://apps.apple.com/app/id6807508071">Get the app</a></div>
 
 <footer><div class="wrap row">
   <div><span aria-hidden="true" style="font-weight:800;letter-spacing:.06em;color:var(--text)">SH&#923;I</span><span class="sr" style="position:absolute;left:-9999px">SHAI</span> &middot; Food, Movement and Sleep</div>
   <div><a href="/ai-wellness-app">AI wellness app</a> &nbsp; <a href="/food-tracking">Food tracking</a> &nbsp; <a href="/food-fitness-sleep">Food, fitness and sleep</a> &nbsp; <a href="/apple-watch">Apple Watch</a> &nbsp; <a href="/sleep-tracking">Sleep and snoring</a> &nbsp; <a href="/faq">FAQ</a> &nbsp; <a href="/privacy">Privacy</a> &nbsp; <a href="/terms">Terms</a> &nbsp; <a href="/support">Support</a> &nbsp; <a href="/hey-aura">Hey Aura shortcut</a></div>
 </div></footer>
+<script>
+function gal(d){var g=document.getElementById('gal');g.scrollBy({left:d*252,behavior:'smooth'})}
+// Count "Download" taps (counts only, no visitor id): which button, and whether the visit came from a Meta ad.
+(function(){var q=location.search,src='direct';try{if(/[?&](fbclid=|utm_source=(facebook|fb|instagram|ig|meta))/i.test(q))sessionStorage.setItem('shai.src','meta');src=sessionStorage.getItem('shai.src')||'direct'}catch(e){if(/fbclid=/.test(q))src='meta'}
+document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href*="apps.apple.com"]');if(!a)return;var w=a.closest('.mcta')?'bar':a.closest('header')?'nav':a.closest('.final')?'final':a.closest('.hero')?'hero':'other';
+try{fetch('/api/auth-telemetry?site=download&where='+w+'&src='+src,{method:'POST',keepalive:true})}catch(e){}},true)})();
+(function(){var b=document.getElementById('mcta'),h=document.querySelector('.hero');if(!('IntersectionObserver' in window))return b.classList.add('on');new IntersectionObserver(function(e){b.classList.toggle('on',!e[0].isIntersecting)}).observe(h)})();
+</script>
 </body>
 </html>
