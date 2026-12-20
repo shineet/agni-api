@@ -216,7 +216,33 @@ function deviceCell(row) {
     d.os ? `<br><span class="stale">iOS ${escape(d.os)}</span>` : ''}`).join('<hr class="sep">')}</td>`;
 }
 
-function page({ rows, others, cap, newest, ascError, gifts = [] }) {
+/// What plan an account is on, from its newest subscription and its free week (SHAI 1.5 Users table).
+export function userPlan(u, now = new Date()) {
+  const exp = u.expires_date ? new Date(u.expires_date) : null;
+  if (exp && exp > now && !u.revocation_date) {
+    const kind = u.is_trial ? 'Apple free trial' : (/year|annual/i.test(u.product_id || '') ? 'Pro yearly' : 'Pro');
+    return u.environment === 'Sandbox' ? `${kind} (TestFlight)` : kind;
+  }
+  if (u.welcome_started_at) {
+    const end = new Date(new Date(u.welcome_started_at).getTime() + 7 * 86_400_000);
+    return end > now ? 'Free week' : 'Free (week over)';
+  }
+  return 'Free';
+}
+
+function usersTable(users) {
+  if (!users.length) return '<p class="note">Nobody yet. Everyone who signs in with Apple in SHAI 1.5 appears here.</p>';
+  const now = new Date();
+  const counts = users.reduce((m, u) => { const p = userPlan(u, now).split(' (')[0]; m[p] = (m[p] || 0) + 1; return m; }, {});
+  return `<p class="count">${users.length} people · ${Object.entries(counts).map(([k, v]) => `${v} ${escape(k)}`).join(' · ')}</p>
+<div class="wrap"><table>
+  <tr><th>Joined</th><th>Name</th><th>Email</th><th>Plan</th><th>Last seen</th><th class="num">Phones</th><th>Build</th></tr>${users.map(u => `
+  <tr><td class="time">${escape(when(u.created_at))}</td><td>${escape([u.given_name, u.family_name].filter(Boolean).join(' ') || '(no name given)')}</td><td>${
+    u.email ? `${u.email_private ? '' : `<a href="mailto:${escape(u.email)}">`}${escape(u.email)}${u.email_private ? ' <span class="stale">Apple relay</span>' : '</a>'}` : '<span class="stale">hidden</span>'}</td><td>${escape(userPlan(u, now))}</td><td class="time">${escape(when(u.last_seen_at))}</td><td class="num">${Number(u.devices || 0)}</td><td>${escape(u.last_build || '')}</td></tr>`).join('')}
+</table></div>`;
+}
+
+function page({ rows, others, cap, newest, ascError, gifts = [], users = [] }) {
   const invited = rows.filter(r => r.invited).length;
   const installed = rows.filter(r => r.state === 'INSTALLED').length;
   const left = Math.max(0, cap - rows.length);
@@ -276,6 +302,9 @@ ${others.length ? `<h2>Testers who did not come through the form</h2>
 <div class="wrap"><table>
   <tr><th>How</th><th>Name</th><th>Email</th><th>TestFlight</th><th class="num">Sessions</th><th>Device</th></tr>${rest}
 </table></div>` : ''}
+
+<h2>Users (Sign in with Apple)</h2>
+${usersTable(users)}
 
 <h2>Gift codes redeemed</h2>
 ${gifts.length ? `<div class="wrap"><table>
@@ -348,6 +377,11 @@ export default async function handler(req, res) {
   try { const g = await supabaseRPC('agni_gift_list', {}); gifts = Array.isArray(g) ? g : []; }
   catch (error) { report('gift list', error); }
 
+  // SHAI 1.5 accounts (migrations/2026-12-20-accounts.sql). Same rule: never able to take the page down.
+  let users = [];
+  try { const u = await supabaseRPC('agni_account_list', {}); users = Array.isArray(u) ? u : []; }
+  catch (error) { report('account list', error); }
+
   const { rows, others } = merge(signups, testers);
   const newest = Math.max(0, ...[...rows, ...others]
     .map(r => buildNumber(r.build)).filter(Boolean)) || null;
@@ -359,7 +393,7 @@ export default async function handler(req, res) {
 
   if (String(req.headers.accept || '').includes('text/html')) {
     res.status(200).setHeader('content-type', 'text/html; charset=utf-8');
-    return res.send(page({ rows, others, cap, newest, ascError, gifts }));
+    return res.send(page({ rows, others, cap, newest, ascError, gifts, users }));
   }
 
   return json(res, 200, {
@@ -372,6 +406,9 @@ export default async function handler(req, res) {
     ascReachable: !ascError,
     signups: rows,
     others,
-    gifts
+    gifts,
+    users: users.map(u => ({ name: [u.given_name, u.family_name].filter(Boolean).join(' ') || null, email: u.email || null,
+                             privateEmail: !!u.email_private, joined: u.created_at, lastSeen: u.last_seen_at,
+                             plan: userPlan(u), phones: Number(u.devices || 0), build: u.last_build || null }))
   });
 }

@@ -10,6 +10,7 @@ import { deleteData } from './_deletion.js';
 import { dishCleanup } from './_dish-cleanup.js';
 import { costCapStops, costCapRestore } from './_cost-cap-restore.js';
 import { snoreHandler } from './_snore.js';
+import { linkAccount } from './_account.js';
 
 /// The account endpoint: allowance, subscription sync and App Store
 /// notifications. One function, because Vercel's Hobby plan counts them and
@@ -30,6 +31,9 @@ import { snoreHandler } from './_snore.js';
 ///                                         purchaser) their subscription's
 ///                                         history. App Attest only; see
 ///                                         api/_deletion.js
+///   POST /api/quota?op=account           Sign in with Apple: the identity
+///                                         token links this phone to its Apple
+///                                         account (App Attest only; api/_account.js)
 ///   POST /api/quota?op=contrib-migrate    one-off admin conversion of stored
 ///                                         install ids to contributor hashes
 ///                                         (BETA_ADMIN_TOKEN; migrations/README.md)
@@ -73,9 +77,9 @@ export default async function handler(req, res) {
     rawBody,
     // Subscription sync and deletion are attested only. The shared token can
     // never tie a purchase to an install, or prove whose records are whose.
-    allowLegacy: !(req.method === 'POST' && (op === 'sync' || op === 'delete-data'))
+    allowLegacy: !(req.method === 'POST' && (op === 'sync' || op === 'delete-data' || op === 'account'))
   });
-  recordAuth(op === 'sync' ? 'quota-sync' : op === 'delete-data' ? 'quota-delete' : 'quota', auth, req);
+  recordAuth(op === 'sync' ? 'quota-sync' : op === 'delete-data' ? 'quota-delete' : op === 'account' ? 'quota-account' : 'quota', auth, req);
   if (!auth.ok) {
     if (auth.retryAfter > 0) res.setHeader('retry-after', String(auth.retryAfter));
     return json(res, auth.status || 401,
@@ -84,6 +88,8 @@ export default async function handler(req, res) {
 
   if (req.method === 'POST' && op === 'sync') return sync(req, res, auth, body);
   if (req.method === 'POST' && op === 'delete-data') return deleteData(req, res, auth, body);
+  // Sign in with Apple (SHAI 1.5, api/_account.js).
+  if (req.method === 'POST' && op === 'account') return linkAccount(req, res, auth, body);
   if (req.method === 'GET') return status(req, res, auth);
   return json(res, 405, { error: { type: 'invalidRequest', message: 'Method not allowed.' } });
 }
@@ -139,10 +145,10 @@ async function status(req, res, auth) {
       && caller.context?.device_subject) {
     try {
       const device = caller.context.device_subject;
-      const current = caller.freeWeek ?? await readWelcome(device);
+      const current = caller.freeWeek ?? await readWelcome(device, { keyId: auth.keyId });
       if (welcomeEligible({ context: caller.context, createdAt: current?.createdAt, startedAt: current?.startedAt,
                             from: welcomeFrom(), deviceCheck: deviceCheckConfigured() })) {
-        const started = await readWelcome(device, { start: true });
+        const started = await readWelcome(device, { start: true, keyId: auth.keyId });
         if (started?.startedAt) {
           // The week replaces the 3-photo / 10-search sample, on this device and, through
           // DeviceCheck, on this phone after a reinstall or an erase.

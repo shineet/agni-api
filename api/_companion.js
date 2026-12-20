@@ -27,6 +27,7 @@ import { json, report, readJSONBody } from './_lib.js';
 import { authenticate, recordAuth, MeterClass } from './_auth.js';
 import { cleanId, metered, reservationForServerCall, costFromUsage, pricing } from './_billing.js';
 import { resolveCaller } from './_caller.js';
+import { accountRefusal } from './_account.js';
 
 export const COMPANION_MODEL = 'claude-haiku-4-5';
 export const LIMITS = {
@@ -548,6 +549,9 @@ export async function companionHandler(req, res) {
     report('companion caller', error);
     return json(res, 503, { error: 'unavailable' });
   }
+  // SHAI 1.5: from ACCOUNT_REQUIRED_FROM_BUILD, Aura needs Sign in with Apple too (api/_account.js).
+  const needsAccount = await accountRefusal(req, auth);
+  if (needsAccount) return json(res, 403, { error: { type: needsAccount.type, message: needsAccount.message } });
 
   const request = buildRequest({ context: body.context, history: body.history || [], message, skills: body.skills === 1, spoken: body.spoken === 1, deep, places: body.places === 1, images, aura: body.aura });
   // A photo question is ONE question against the daily count (Free's three, everyone else's forty): the person asked

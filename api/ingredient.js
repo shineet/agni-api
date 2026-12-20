@@ -6,6 +6,7 @@ import {
   cleanId, metered, allowanceRefusal, sendRefusal, reservationForServerCall
 } from './_billing.js';
 import { resolveCaller, entitlementRefusal, limitsFor } from './_caller.js';
+import { accountRefusal } from './_account.js';
 
 /// Look up what one INGREDIENT contains, on the public web, with sources.
 ///
@@ -350,6 +351,9 @@ export default async function handler(req, res) {
   }
   const entitlement = entitlementRefusal(caller, 'ingredient');
   if (entitlement) return sendRefusal(res, entitlement);
+  // SHAI 1.5: from ACCOUNT_REQUIRED_FROM_BUILD, AI needs Sign in with Apple (api/_account.js).
+  const needsAccount = await accountRefusal(req, auth);
+  if (needsAccount) return sendRefusal(res, needsAccount);
 
   const asked = wantedForm
     ? `${query} (${wantedForm}) -- nutrition per 100 g, with sources`

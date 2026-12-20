@@ -5,6 +5,7 @@ import {
   cleanId, metered, allowanceRefusal, sendRefusal, reservationForServerCall
 } from './_billing.js';
 import { resolveCaller, entitlementRefusal, limitsFor } from './_caller.js';
+import { accountRefusal } from './_account.js';
 import { supabaseRPC } from './_supabase.js';
 import { companionHandler } from './_companion.js';
 import { auraPassHandler } from './_aura-pass.js';
@@ -233,6 +234,9 @@ export default async function handler(req, res) {
   // way into the dear one. It draws on, and is entitled like, the web bucket.
   const entitlement = entitlementRefusal(caller, retrieve ? 'ingredient' : 'research');
   if (entitlement) return sendRefusal(res, entitlement);
+  // SHAI 1.5: from ACCOUNT_REQUIRED_FROM_BUILD, AI needs Sign in with Apple (api/_account.js).
+  const needsAccount = await accountRefusal(req, auth);
+  if (needsAccount) return sendRefusal(res, needsAccount);
 
   const started = Date.now();
   const key = cacheKey(query, retrieve);

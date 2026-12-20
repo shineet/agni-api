@@ -1,7 +1,8 @@
 // Deleting what the server holds, asked for by the person in the app.
 //
 //   POST /api/quota?op=delete-data   (App Attest only; the shared token never)
-//   { installId, scope: "device" | "subscription", requestId, signedTransaction? }
+//   { installId, scope: "device" | "subscription", requestId, signedTransaction?, account? }
+//   account: true also deletes the Sign in with Apple account and revokes its token (SHAI 1.5)
 //
 //   200 { scope, deleted: { category: count }, kept: [{ category, count, reason }] }
 //   403 { error, message }   ownership could not be proved
@@ -22,6 +23,7 @@ import { contributorId, json, report } from './_lib.js';
 import { supabaseRPC } from './_supabase.js';
 import { cleanId } from './_billing.js';
 import { verifyAppStoreJWS, transactionState, subjectFor } from './_storekit.js';
+import { deleteAccount } from './_account.js';
 
 export const DELETIONS_PER_DAY = 3;
 
@@ -143,5 +145,14 @@ export async function deleteData(req, res, auth, body) {
     try { await supabaseRPC('agni_bp_forget', { p_device: deviceSubject }); }
     catch (error) { report('deletion partner bp', new Error('partner bp forget failed')); }
   }
-  return json(res, 200, shape(scope, rows));
+  // "Delete my account and data" (SHAI 1.5, api/_account.js): the Sign in with Apple account this phone is signed in
+  // to, and its Apple token revoked (Apple requires it). Done after the device's records, never instead of them.
+  const result = shape(scope, rows);
+  if (body?.account === true) {
+    const gone = await deleteAccount(auth.keyId);
+    if (gone.account) result.deleted.account = 1;
+    if (gone.failed) result.kept.push({ category: 'account', count: 1, reason: 'Could not be deleted just now. Try again shortly.' });
+    result.appleRevoked = gone.revoked;
+  }
+  return json(res, 200, result);
 }

@@ -9,6 +9,7 @@ import {
   promptCacheFeatures, withPromptCache, cleanId, metered, allowanceRefusal, sendRefusal
 } from './_billing.js';
 import { resolveCaller, entitlementRefusal, limitsFor } from './_caller.js';
+import { accountRefusal } from './_account.js';
 
 /// Metered proxy to the Anthropic Messages API, for the calls whose prompts
 /// live in the app.
@@ -105,6 +106,9 @@ export default async function handler(req, res) {
 
   const entitlement = entitlementRefusal(caller, feature);
   if (entitlement) return sendRefusal(res, entitlement);
+  // SHAI 1.5: from ACCOUNT_REQUIRED_FROM_BUILD, AI needs Sign in with Apple (api/_account.js).
+  const needsAccount = await accountRefusal(req, auth);
+  if (needsAccount) return sendRefusal(res, needsAccount);
 
   // THE BETA ALLOWANCE, kept exactly as testers know it until launch: a
   // lifetime count per install, waived for installs marked unlimited.

@@ -56,7 +56,7 @@ export async function resolveCaller(auth, { installId } = {}) {
   // on the device subject, for the week itself.
   let freeWeek = null;
   if (tier === 'free' && enforced && welcomeFrom() && context.device_subject) {
-    freeWeek = await readWelcome(context.device_subject);
+    freeWeek = await readWelcome(context.device_subject, { keyId: auth.keyId });
     if (freeWeek?.window?.active) {
       tier = 'trial';
       return {
@@ -83,9 +83,22 @@ export async function resolveCaller(auth, { installId } = {}) {
   };
 }
 
-/// The device's free week from the database. A missing function or column (the
-/// migration not applied yet) reads as no week, never as an error.
-export async function readWelcome(deviceSubject, { start = false } = {}) {
+/// The free week from the database: the ACCOUNT's when this key's device is signed in with Apple (SHAI 1.5,
+/// migrations/2026-12-20-accounts.sql), else the device's own. A missing function or column (a migration not applied
+/// yet) reads as no account, or no week, never as an error.
+export async function readWelcome(deviceSubject, { start = false, keyId = null } = {}) {
+  if (keyId) {
+    try {
+      const rows = await supabaseRPC('agni_account_welcome', { p_key: keyId, p_start: start });
+      const row = Array.isArray(rows) ? rows[0] : rows;
+      if (row?.account_id) {
+        return { account: row.account_id, createdAt: row.created_at || null, startedAt: row.welcome_started_at || null,
+                 window: welcomeWindow(row.welcome_started_at) };
+      }
+    } catch {
+      // not migrated yet: the device's week
+    }
+  }
   try {
     const rows = await supabaseRPC('agni_welcome', { p_subject: deviceSubject, p_start: start });
     const row = Array.isArray(rows) ? rows[0] : rows;
