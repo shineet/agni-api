@@ -66,7 +66,7 @@ footer a{color:var(--ink3)}
 
 <header>
   <div class="brand"><svg class="flame" viewBox="0 0 24 24" aria-hidden="true"><path fill="#F0894A" d="M12 1.6c.5 3.4-1.3 4.7-2.7 6.2C7.7 9.5 6.4 11 6.4 13.6a5.6 5.6 0 0 0 11.2 0c0-2-.8-3.3-1.8-4.6-.4 1-1 1.7-1.8 2.1.5-2.3-.1-4.6-2-9.5Z"/></svg><b>SHAI Health</b><span>Understand what shapes<br>how you feel.</span></div>
-  <p class="mono" style="margin:0 0 16px">Privacy Policy &middot; SHAI Health &middot; Last updated 18 December 2026</p>
+  <p class="mono" style="margin:0 0 16px">Privacy Policy &middot; SHAI Health &middot; Last updated 26 December 2026</p>
   <h1>Your food diary and your health data stay on your phone.</h1>
   <p class="lede">SHAI has <strong>no accounts and no sign-in</strong>, and it does not ask for your name. This page sets out what the app keeps on your phone, what it sends away and why, who receives it, and how long it is kept.</p>
 </header>
@@ -93,7 +93,7 @@ footer a{color:var(--ink3)}
 </div>
 
 <h2>Who this is</h2>
-<p>SHAI is made by Shine Thankappan, an independent developer. There is no company behind it and no team. If you write to me, I read it myself.</p>
+<p>SHAI is made by Shine Thankappan and published by his company, Nidia AI LLC, which is responsible for your information under this policy. There is no team. If you write to me, I read it myself.</p>
 
 <h2>What stays on your iPhone</h2>
 <p>SHAI's own storage on your device holds your complete diary:</p>
@@ -164,6 +164,9 @@ footer a{color:var(--ink3)}
 
 <h2>Places nearby, and your location</h2>
 <p>If you ask Aura for somewhere to eat nearby (from SHAI 1.4), SHAI asks iOS for your location while you use the app, the first time only. Your location is used for that one search: your position and the search words (for example &ldquo;grilled restaurant&rdquo;) are sent to Aura&rsquo;s search service, run by me on Vercel, which looks up places through Google Places and sends back the list. If that service cannot answer, the same search goes to Apple Maps. Your location is not stored by SHAI or by Aura&rsquo;s search service, is not linked to you, and is never used for tracking or advertising. Nothing about your meals, your health or your food log is sent with it. If you do not allow location, you can type an area or tell Aura your city instead, and you can change your choice at any time in iOS Settings &gt; SHAI &gt; Location. If you pick a place, SHAI keeps its name, its cuisine and the meal time on your iPhone only, so it can offer to log that meal later.</p>
+
+<h2>Your SHAI account</h2>
+<p>From SHAI 1.5, the first time you use SHAI&rsquo;s AI (a meal photo, AI food search or Aura), SHAI asks you to sign in with Apple. Everything else in SHAI works without an account. Apple gives SHAI a user number for you, and the name and email address you choose to share; you can hide your email, and SHAI then gets a private relay address from Apple instead. SHAI keeps these on its server with the date you joined, when you last used SHAI, which app version you use, your plan, and a token from Apple that is used only to cancel your Sign in with Apple when you delete your account. This lets your free week and AI allowance stay yours on a new iPhone or after a reinstall. Your account details are never sold, never used for advertising, and never sent to Anthropic or Meta. Delete your account at any time in Settings &gt; SHAI Pro &gt; Delete my account and data: SHAI deletes it and cancels its Sign in with Apple at Apple.</p>
 
 <h2>Meta advertising measurement</h2>
 <p>From SHAI 1.4.1, SHAI uses Meta&rsquo;s software development kit to measure how well our Meta (Facebook and Instagram) advertising brings people to SHAI. When you open SHAI, and when you start a free trial or buy a subscription, SHAI tells Meta that this happened, with the price and currency of a purchase. SHAI never sends Meta your health information, food, weight, sleep, snoring, blood pressure, mood, location, or anything you type or say. SHAI does not ask to track you and does not give Meta your device&rsquo;s advertising identifier; Meta&rsquo;s automatic event logging is switched off. Meta&rsquo;s use of this information is described in Meta&rsquo;s Data Policy at <a href="https://www.facebook.com/privacy/policy">facebook.com/privacy/policy</a>.</p>
@@ -286,6 +289,7 @@ footer a{color:var(--ink3)}
   <tr><td><b>Hashed IP address</b></td><td>Normally removed soon after it is a day old</td></tr>
   <tr><td><b>Vercel request logs</b> (IP address, time and the web address requested; for food searches that address includes the search text, and for allowance checks the install identifier. Never photos or the body of a request)</td><td>Up to 30 days. No server or database logs are forwarded to any other service.</td></tr>
   <tr><td><b>Database backups</b></td><td>Deleted records stay in SHAI's daily database backups until those backups expire, up to 7 days later.</td></tr>
+  <tr><td><b>Your SHAI account</b> (from SHAI 1.5: Apple user number, the name and email you shared, dates, app version, plan)</td><td>Until you delete your account in the app, which deletes it at once and cancels its Sign in with Apple. Deleted records stay in database backups up to 7 days.</td></tr>
   <tr><td><b>Beta invitation email and name</b></td><td>Kept until you ask me to delete it.</td></tr>
   <tr><td><b>Snore tracking</b></td><td>The night&rsquo;s sound is deleted on your phone as soon as it is worked out, the next morning. What was found stays on your phone until you delete the night. Clips: for the period you choose (7, 30 or 90 days, or for good). Shared loudness: on SHAI&rsquo;s server until your partner&rsquo;s iPhone has compared, at most 7 days; deleted at once when either of you stops sharing.</td></tr>
   <tr><td><b>Blood pressure readings sent to your partner</b> (from SHAI 1.4, build 229)</td><td>On SHAI&rsquo;s server only until your partner&rsquo;s iPhone collects them, at most 14 days; deleted at once when either of you stops sharing or deletes your data.</td></tr>
