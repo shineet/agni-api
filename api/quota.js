@@ -10,7 +10,7 @@ import { deleteData } from './_deletion.js';
 import { dishCleanup } from './_dish-cleanup.js';
 import { costCapStops, costCapRestore } from './_cost-cap-restore.js';
 import { snoreHandler } from './_snore.js';
-import { linkAccount, siwaConfigured, clientSecret, SIWA_AUDIENCE } from './_account.js';
+import { linkAccount } from './_account.js';
 
 /// The account endpoint: allowance, subscription sync and App Store
 /// notifications. One function, because Vercel's Hobby plan counts them and
@@ -67,8 +67,6 @@ export default async function handler(req, res) {
   if (req.method === 'POST' && op === 'test-dish-cleanup') return dishCleanup(req, res, body);
   if (req.method === 'POST' && op === 'cost-cap-stops') return costCapStops(req, res, body);
   if (req.method === 'POST' && op === 'cost-cap-restore') return costCapRestore(req, res, body);
-  // TEMPORARY (2026-12-28): proves the Sign in with Apple key with a dummy code. Returns only Apple's error word.
-  if (req.method === 'POST' && op === 'siwa-check') return siwaCheck(res);
   // Two phones, one bed: its own signed path and App Attest only (api/_snore.js).
   if (op === 'snore') return snoreHandler(req, res, rawBody, body);
 
@@ -301,16 +299,4 @@ async function notify(res, body) {
     report('store notification', error);
     return json(res, 400, { error: 'unverifiable' });
   }
-}
-
-async function siwaCheck(res) {
-  if (!siwaConfigured()) return json(res, 200, { verdict: 'not-configured' });
-  let secret;
-  try { secret = clientSecret(); } catch { return json(res, 200, { verdict: 'key-unreadable' }); }
-  try {
-    const r = await fetch('https://appleid.apple.com/auth/token', { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded' },
-      body: new URLSearchParams({ client_id: SIWA_AUDIENCE(), client_secret: secret, code: 'siwa-check-dummy', grant_type: 'authorization_code' }) });
-    let word = null; try { word = (await r.json())?.error ?? null; } catch {}
-    return json(res, 200, { verdict: String(word || `status-${r.status}`).slice(0, 40) });
-  } catch { return json(res, 200, { verdict: 'apple-unreachable' }); }
 }
