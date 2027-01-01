@@ -2,6 +2,7 @@ import crypto from 'node:crypto';
 import { json, report } from './_lib.js';
 import { supabaseRPC } from './_supabase.js';
 import { listTesters } from './_asc.js';
+import { feedTokenOK, feedUsers } from './_userfeed.js';
 
 /// The whole beta on one page: who signed up, whether their invitation landed,
 /// and what is actually on their phone.
@@ -324,6 +325,16 @@ ${gifts.length ? `<div class="wrap"><table>
 export default async function handler(req, res) {
   if (req.method !== 'GET') {
     return json(res, 405, { ok: false, message: 'GET only.' });
+  }
+
+  // New-user alerts (api/_userfeed.js): the Desk's signed token, short names only, before the admin password check.
+  if (req.query?.feed === 'users') {
+    if (!feedTokenOK(req.headers.authorization)) return json(res, 401, { ok: false, message: 'Not authorised.' });
+    try {
+      const u = await supabaseRPC('agni_account_list', {});
+      res.setHeader('cache-control', 'no-store, private');
+      return json(res, 200, { ok: true, users: feedUsers(Array.isArray(u) ? u : [], (x) => userPlan(x)) });
+    } catch (error) { report('user feed', error); return json(res, 503, { ok: false, message: 'Could not read the users.' }); }
   }
 
   const expected = process.env.BETA_ADMIN_TOKEN;
